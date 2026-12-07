@@ -95,7 +95,7 @@ public class UserController {
 
             updatedUser.setId(id);
             model.addAttribute("user", updatedUser);
-            model.addAttribute("roles", User.Role.values());
+            model.addAttribute("roles", User.Role.values());  
             model.addAttribute("error", e.getMessage());
 
             return "edit-user";
