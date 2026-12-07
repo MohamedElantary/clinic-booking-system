@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 @Entity
 @Table(name = "users")
@@ -24,6 +25,8 @@ public class User {
         ADMIN,
         DOCTOR
     }
+    @OneToOne (mappedBy = "user")
+    private Patient patient;
 
     public User() {
     }

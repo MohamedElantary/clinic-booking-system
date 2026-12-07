@@ -19,4 +19,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(409, e.getMessage()));
     }
+
+    @ExceptionHandler(InvalidRequestException.class)
+public ResponseEntity<ErrorResponse> handleInvalidRequest(InvalidRequestException e) {
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(new ErrorResponse(400, e.getMessage()));
+}
 }
