@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.clinic.clinic.Service.SpecializationService;
 import com.clinic.clinic.exception.DuplicateResourceException;
@@ -78,9 +79,18 @@ public class SpecializationController {
         }
     }
 
-    @PostMapping("/delete/{id}")
-    public String deleteSpecialization(@PathVariable Long id) {
+@PostMapping("/delete/{id}")
+public String deleteSpecialization(
+        @PathVariable Long id,
+        RedirectAttributes redirectAttributes) {
+
+    try {
         specializationService.deleteSpecialization(id);
-        return "redirect:/specializations";
+
+    } catch (DuplicateResourceException e) {
+        redirectAttributes.addFlashAttribute("error", e.getMessage());
     }
+
+    return "redirect:/specializations";
+}
 }

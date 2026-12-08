@@ -35,7 +35,7 @@ public class PatientController {
 
     // 2. فتح نموذج الإضافة
     @GetMapping("/add")
-    public String showAddForm(Model model) {
+        public String showAddForm(Model model) {
         model.addAttribute("patient", new PatientRequest());
         model.addAttribute("users", patientService.findAvailableUsers());
         return "Patient/add-patient";

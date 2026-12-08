@@ -21,5 +21,10 @@ boolean existsByEmail(String email);
         // بتاعهم مش موجود عند المرضى المسجلين بالفعل. ID  هات المستخدمين اللي رقم الـ
 List<User> findUsersWithoutPatient(@Param("role") User.Role role);
 
+      @Query("SELECT u FROM User u WHERE u.role = :role "        //معناه: هات المستخدمين اللي دورهم يساوي الدور اللي أنا هبعته للدالة.
+        + "AND u.id NOT IN (SELECT p.user.id FROM Doctor p)") 
+        // بتاعهم مش موجود عند المرضى المسجلين بالفعل. ID  هات المستخدمين اللي رقم الـ
+List<User> findUsersWithoutDoctor(@Param("role") User.Role role);
+
     
 }

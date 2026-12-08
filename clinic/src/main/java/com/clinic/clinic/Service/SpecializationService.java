@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.clinic.clinic.Repository.DoctorRepository;
 import com.clinic.clinic.Repository.SpecializationRepository;
 import com.clinic.clinic.exception.DuplicateResourceException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
@@ -15,9 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class SpecializationService {
 
     SpecializationRepository SpecializationRepository;
+    DoctorRepository doctorRepository;
 
-    public SpecializationService(SpecializationRepository SpecializationRepository) {
+    public SpecializationService(SpecializationRepository SpecializationRepository, DoctorRepository doctorRepository ) {
         this.SpecializationRepository = SpecializationRepository;
+        this.doctorRepository = doctorRepository;
     }
 
     public List<Specialization> findAll() {
@@ -53,10 +56,15 @@ public class SpecializationService {
         return SpecializationRepository.save(existingSpecialization);
     }
 
-    @Transactional
-    public void deleteSpecialization(long id) {
-        Specialization existingSpecialization = findById(id);
+@Transactional
+public void deleteSpecialization(long id) {
+    Specialization existingSpecialization = findById(id);
 
-        SpecializationRepository.delete(existingSpecialization);
+    if (doctorRepository.existsBySpecializationId(id)) {
+        throw new DuplicateResourceException(
+                "Cannot delete specialization because it is assigned to doctors!"
+        );
     }
+    SpecializationRepository.delete(existingSpecialization);
+}
 }
