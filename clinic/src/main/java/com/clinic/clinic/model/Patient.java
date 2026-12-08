@@ -2,6 +2,8 @@ package com.clinic.clinic.model;
 
 import java.time.LocalDate;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -18,6 +20,7 @@ public class Patient {
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
     @Column (name = "birth_date")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate  birthDate ; 
     @Column (name = "full_name")
     private String fullName;

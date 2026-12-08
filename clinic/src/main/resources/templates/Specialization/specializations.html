@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -140,6 +141,16 @@
             font-size: 15px;
         }
 
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #fecaca;
+            font-size: 14px;
+        }
+
         @media (max-width: 600px) {
             .container {
                 padding: 20px 12px;
@@ -172,6 +183,11 @@
             + Add New Specialization
         </a>
 
+    </div>
+
+    <div class="error"
+         th:if="${error}"
+         th:text="${error}">
     </div>
 
     <div class="table-wrapper">
