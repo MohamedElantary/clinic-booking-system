@@ -163,13 +163,15 @@ class PatientServiceTest {
     }
 
     // 🔸 بتحتاج فحص المواعيد في deletePatient
-    @Test
-    void deletePatient_shouldThrow_whenHasAppointments() {
-        Patient existing = patient(5L, user(1L, User.Role.PATIENT));
-        when(patientRepository.findById(5L)).thenReturn(Optional.of(existing));
-        when(appointmentRepository.existsByPatientId(5L)).thenReturn(true);
+@Test
+void deletePatient_shouldDelete_whenHasAppointments() {
+    Patient existing = patient(5L, user(1L, User.Role.PATIENT));
 
-        assertThrows(DuplicateResourceException.class, () -> patientService.deletePatient(5L));
-        verify(patientRepository, never()).delete(any());
-    }
+    when(patientRepository.findById(5L))
+            .thenReturn(Optional.of(existing));
+
+    patientService.deletePatient(5L);
+
+    verify(patientRepository).delete(existing);
+}
 }

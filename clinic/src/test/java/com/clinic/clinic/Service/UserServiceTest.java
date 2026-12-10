@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.clinic.clinic.Repository.UserRepository;
 import com.clinic.clinic.exception.DuplicateResourceException;
+import com.clinic.clinic.exception.ResourceNotFoundException;
 import com.clinic.clinic.model.User;
 
 @ExtendWith(MockitoExtension.class)
@@ -53,13 +54,17 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
-    @Test
-    void findById_shouldThrow_whenNotFound() {
-        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+@Test
+void findById_shouldThrow_whenNotFound() {
 
-        assertThrows(DuplicateResourceException.class, () -> userService.findById(99L));
-    }
+    when(userRepository.findById(99L))
+            .thenReturn(Optional.empty());
 
+    assertThrows(
+            ResourceNotFoundException.class,
+            () -> userService.findById(99L)
+    );
+}
     @Test
     void updateUser_shouldKeepPassword_whenNewPasswordIsBlank() {
         User existing = new User(1L, "a@clinic.com", "oldPass", User.Role.PATIENT);
