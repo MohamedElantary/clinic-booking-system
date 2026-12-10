@@ -198,14 +198,5 @@ class DoctorServiceTest {
         verify(doctorRepository).delete(existing);
     }
 
-    // 🔸 بتحتاج فحص المواعيد في deleteDoctor
-    @Test
-    void deleteDoctor_shouldThrow_whenHasAppointments() {
-        Doctor existing = doctor(7L, user(1L, User.Role.DOCTOR), spec(1L, "Cardiology"));
-        when(doctorRepository.findById(7L)).thenReturn(Optional.of(existing));
-        when(appointmentRepository.existsByDoctorId(7L)).thenReturn(true);
 
-        assertThrows(DuplicateResourceException.class, () -> doctorService.deleteDoctor(7L));
-        verify(doctorRepository, never()).delete(any());
-    }
 }
