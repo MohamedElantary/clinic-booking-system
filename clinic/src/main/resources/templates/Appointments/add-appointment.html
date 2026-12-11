@@ -172,6 +172,10 @@
                 <option th:each="d : ${doctors}"
                         th:value="${d.id}"
                         th:text="${d.fullName + ' - ' + d.specializationName}">
+                            <div th:if="${#fields.hasErrors('doctorId')}"
+                                th:errors="*{doctorId}"
+                                class="error">
+                            </div>
                 </option>
 
             </select>
@@ -198,6 +202,10 @@
                         th:value="${p.id}"
                         th:text="${p.fullName}">
                 </option>
+                    <div th:if="${#fields.hasErrors('patientId')}"
+                th:errors="*{patientId}"
+                class="error">
+            </div>
 
             </select>
 
@@ -216,6 +224,10 @@
             <input type="datetime-local"
                    th:field="*{appointmentTime}"
                    required>
+                   <div th:if="${#fields.hasErrors('appointmentTime')}"
+                        th:errors="*{appointmentTime}"
+                        class="error">
+                    </div>
         </label>
 
         <!-- Buttons -->

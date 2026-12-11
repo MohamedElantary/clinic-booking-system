@@ -4,11 +4,20 @@ import java.time.LocalDateTime;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
-public class AppointmentRequest {
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotNull;
 
+public class AppointmentRequest {
+    @NotNull(message = "موعد الحجز مطلوب")
+    @Future(message = "يجب اختيار موعد في المستقبل")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime appointmentTime;
+
+    @NotNull (message = "يجب اختيار الدكتور")
     private Long doctorId;
+
+    
+    @NotNull (message = "يجب اختيار المريض")
     private Long patientId;
 
     public AppointmentRequest() {
