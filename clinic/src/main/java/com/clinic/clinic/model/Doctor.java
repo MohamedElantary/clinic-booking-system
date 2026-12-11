@@ -13,6 +13,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity 
 @Table (name = "doctors")
@@ -21,8 +24,19 @@ public class Doctor {
     @Id 
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private  Long id;
+
+    
+@NotBlank (message ="الاسم مطلوب" )
+@Size(max = 100, message = "الاسم لا يزيد عن 100 حرف")
     @Column(name = "full_name")  
     private  String fullName;
+
+
+@NotBlank (message ="رقم الهاتف مطلوب" )
+@Pattern (
+    regexp = "^01[0125][0-9]{8}$",
+    message = "رقم الهاتف يجب أن يكون رقمًا مصريًا صحيحًا مكونًا من 11 رقمًا"
+)
     @Column(name = "phone")  
         private String phone;
 

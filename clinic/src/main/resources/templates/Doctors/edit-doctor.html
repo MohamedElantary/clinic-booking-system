@@ -158,6 +158,10 @@
                    th:field="*{fullName}"
                    placeholder="أدخل الاسم الكامل"
                    required>
+                    <div th:if="${#fields.hasErrors('fullName')}"
+                    th:errors="*{fullName}"
+                    class="error">
+                </div>
         </label>
 
         <!-- Phone -->
@@ -167,6 +171,10 @@
             <input type="text"
                    th:field="*{phone}"
                    placeholder="أدخل رقم التليفون">
+                   <div th:if="${#fields.hasErrors('phone')}"
+                    th:errors="*{phone}"
+                    class="error">
+                </div>
         </label>
 
         <!-- Specialization -->

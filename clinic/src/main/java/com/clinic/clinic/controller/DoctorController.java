@@ -3,6 +3,7 @@ package com.clinic.clinic.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,8 @@ import com.clinic.clinic.dto.DoctorResponse;
 import com.clinic.clinic.exception.DuplicateResourceException;
 import com.clinic.clinic.exception.InvalidRequestException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/doctors")
@@ -48,8 +51,14 @@ public class DoctorController {
 
     // 3. حفظ الدكتور الجديد
     @PostMapping("/save")
-    public String addDoctor(@ModelAttribute("doctor") DoctorRequest request,
-                            Model model) {
+    public String addDoctor(@Valid  @ModelAttribute("doctor") DoctorRequest request,BindingResult result, Model model) {
+        if(result.hasErrors()){
+            
+            model.addAttribute("users", doctorService.findAvailableUsers());
+            model.addAttribute("specializations", specializationService.findAll());
+             return "Doctors/add-doctor";
+
+        }
         try {
             doctorService.addDoctor(request);
             return "redirect:/doctors";
@@ -88,9 +97,13 @@ public class DoctorController {
 
     // 5. حفظ التعديل
     @PostMapping("/update/{id}")
-    public String updateDoctor(@PathVariable Long id,
-                               @ModelAttribute("doctor") DoctorRequest request,
-                               Model model) {
+    public String updateDoctor(@PathVariable Long id,@Valid  @ModelAttribute("doctor") DoctorRequest request,BindingResult result,Model model) {
+       if(result.hasErrors()){
+            model.addAttribute("users", doctorService.findAvailableUsers());
+            model.addAttribute("specializations", specializationService.findAll());
+            return "Doctors/edit-doctor";
+
+       }
         try {
             doctorService.updateDoctor(id, request);
             return "redirect:/doctors";
