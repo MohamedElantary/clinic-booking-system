@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Clinic Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: #374151;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(20, 30, 48, 0.95);
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            color: white;
+            font-size: 23px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: #e5e7eb;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 9px 13px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            color: white;
+            padding: 75px 20px 55px;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 18px;
+        }
+
+        .hero p {
+            font-size: 17px;
+            color: #d1d5db;
+            line-height: 1.8;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 28px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .hero-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            padding-bottom: 50px;
+        }
+
+        .section-title {
+            color: white;
+            text-align: center;
+            font-size: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px 22px;
+            border-radius: 13px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: 0.3s;
+            text-decoration: none;
+            color: #374151;
+        }
+
+        .card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 13px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-icon {
+            font-size: 42px;
+            margin-bottom: 18px;
+        }
+
+        .card h3 {
+            color: #243b55;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .card-link {
+            display: inline-block;
+            margin-top: 18px;
+            color: #2563eb;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #d1d5db;
+            background: rgba(20, 30, 48, 0.7);
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                justify-content: center;
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 50px 15px;
+            }
+
+            .hero h1 {
+                font-size: 27px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .container {
+                width: 92%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+
+        <a th:href="@{/}" class="logo">
+            🏥 Clinic System
+        </a>
+
+        <div class="nav-links">
+
+            <a th:href="@{/}">الرئيسية</a>
+
+            <a th:href="@{/users}">المستخدمين</a>
+
+            <a th:href="@{/patients}">المرضى</a>
+
+            <a th:href="@{/doctors}">الأطباء</a>
+
+            <a th:href="@{/specializations}">التخصصات</a>
+
+            <a th:href="@{/appointments}">المواعيد</a>
+
+        </div>
+
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <h1>مرحباً بك في نظام إدارة العيادة</h1>
+
+        <p>
+            نظام متكامل لإدارة العيادة وتنظيم بيانات المستخدمين
+            والأطباء والمرضى والتخصصات ومواعيد الحجز بسهولة.
+        </p>
+
+        <a th:href="@{/appointments}" class="hero-btn">
+            إدارة المواعيد
+        </a>
+
+    </section>
+
+    <!-- Dashboard -->
+    <main class="container">
+
+        <h2 class="section-title">
+            أقسام النظام
+        </h2>
+
+        <div class="cards">
+
+            <!-- Users -->
+            <a th:href="@{/users}" class="card">
+
+                <div class="card-icon">👤</div>
+
+                <h3>المستخدمين</h3>
+
+                <p>
+                    إدارة حسابات المستخدمين وبيانات الدخول
+                    والصلاحيات.
+                </p>
+
+                <span class="card-link">عرض المستخدمين ←</span>
+
+            </a>
+
+            <!-- Patients -->
+            <a th:href="@{/patients}" class="card">
+
+                <div class="card-icon">🧑‍⚕️</div>
+
+                <h3>المرضى</h3>
+
+                <p>
+                    إضافة المرضى وتعديل بياناتهم
+                    ومتابعة سجلاتهم.
+                </p>
+
+                <span class="card-link">عرض المرضى ←</span>
+
+            </a>
+
+            <!-- Doctors -->
+            <a th:href="@{/doctors}" class="card">
+
+                <div class="card-icon">👨‍⚕️</div>
+
+                <h3>الأطباء</h3>
+
+                <p>
+                    إدارة بيانات الأطباء وربطهم
+                    بالتخصصات الطبية.
+                </p>
+
+                <span class="card-link">عرض الأطباء ←</span>
+
+            </a>
+
+            <!-- Specializations -->
+            <a th:href="@{/specializations}" class="card">
+
+                <div class="card-icon">🩺</div>
+
+                <h3>التخصصات</h3>
+
+                <p>
+                    إدارة التخصصات الطبية الموجودة
+                    داخل العيادة.
+                </p>
+
+                <span class="card-link">عرض التخصصات ←</span>
+
+            </a>
+
+            <!-- Appointments -->
+            <a th:href="@{/appointments}" class="card">
+
+                <div class="card-icon">📅</div>
+
+                <h3>المواعيد</h3>
+
+                <p>
+                    حجز المواعيد وتعديلها وتأكيدها
+                    وإلغاؤها.
+                </p>
+
+                <span class="card-link">عرض المواعيد ←</span>
+
+            </a>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            Clinic Management System © 2026
+        </p>
+
+    </footer>
+
+</body>
+</html>
