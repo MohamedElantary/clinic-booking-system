@@ -1,9 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Edit User</title>
 
     <style>
@@ -82,6 +83,14 @@
             font-weight: normal;
         }
 
+        .field-error {
+            display: block;
+            color: #b91c1c;
+            font-size: 13px;
+            font-weight: normal;
+            margin-top: 6px;
+        }
+
         .buttons {
             display: flex;
             align-items: center;
@@ -139,6 +148,7 @@
 
     <h1>Edit User</h1>
 
+    <!-- General Error -->
     <div class="error"
          th:if="${error}"
          th:text="${error}">
@@ -146,37 +156,67 @@
 
     <form th:action="@{/users/update/{id}(id=${user.id})}"
           th:object="${user}"
-          method="post">
+          method="post"
+          autocomplete="off"
+          novalidate>
 
+        <!-- Email -->
         <label>
             Email Address
+
             <input type="email"
                    th:field="*{email}"
-                   placeholder="Enter email address"
-                   required>
+                   placeholder="Enter email address">
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('email')}"
+                  th:errors="*{email}">
+            </span>
         </label>
 
+        <!-- Password -->
         <label>
             Password
+
             <input type="password"
-                   name="password"
-                   placeholder="Leave empty to keep current password">
+                   th:field="*{password}"
+                   placeholder="Leave empty to keep current password"
+                   autocomplete="new-password">
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('password')}"
+                  th:errors="*{password}">
+            </span>
 
             <span class="hint">
                 Leave this field empty if you don't want to change the password.
             </span>
         </label>
 
+        <!-- Role -->
         <label>
             User Role
-            <select th:field="*{role}" required>
+
+            <select th:field="*{role}">
+
+                <option value="">
+                    Select a role
+                </option>
+
                 <option th:each="r : ${roles}"
                         th:value="${r}"
                         th:text="${r}">
                 </option>
+
             </select>
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('role')}"
+                  th:errors="*{role}">
+            </span>
         </label>
 
+        <!-- Buttons -->
         <div class="buttons">
 
             <button class="btn btn-save" type="submit">

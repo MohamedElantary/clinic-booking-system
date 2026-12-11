@@ -8,13 +8,19 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity 
 @Table(name = "specializations")
 public class Specialization {
 @Id 
 @GeneratedValue (strategy = GenerationType.IDENTITY)
+
+
    private Long id;
+   @NotBlank (message = "التخصص مطلوب")
+   @Size(max = 100, message = "اسم التخصص لا يزيد عن 100 حرف")
    private String name ;
 
    @OneToMany (mappedBy = "specialization")

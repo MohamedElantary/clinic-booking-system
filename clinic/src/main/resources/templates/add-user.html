@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -75,6 +74,14 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
+        .field-error {
+            display: block;
+            color: #b91c1c;
+            font-size: 13px;
+            font-weight: normal;
+            margin-top: 6px;
+        }
+
         .buttons {
             display: flex;
             align-items: center;
@@ -132,6 +139,7 @@
 
     <h1>Add New User</h1>
 
+    <!-- General Error -->
     <div class="error"
          th:if="${error}"
          th:text="${error}">
@@ -140,7 +148,8 @@
     <form th:action="@{/users/save}"
           th:object="${user}"
           method="post"
-          autocomplete="off">
+          autocomplete="off"
+          novalidate>
 
         <!-- Email -->
         <label>
@@ -149,8 +158,12 @@
             <input type="email"
                    th:field="*{email}"
                    placeholder="Enter email address"
-                   autocomplete="new-email"
-                   required>
+                   autocomplete="new-email">
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('email')}"
+                  th:errors="*{email}">
+            </span>
         </label>
 
         <!-- Password -->
@@ -158,19 +171,23 @@
             Password
 
             <input type="password"
-                   name="password"
+                   th:field="*{password}"
                    placeholder="Enter password"
-                   autocomplete="new-password"
-                   required>
+                   autocomplete="new-password">
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('password')}"
+                  th:errors="*{password}">
+            </span>
         </label>
 
         <!-- Role -->
         <label>
             User Role
 
-            <select th:field="*{role}" required>
+            <select th:field="*{role}">
 
-                <option value="" disabled selected>
+                <option value="">
                     Select a role
                 </option>
 
@@ -180,6 +197,11 @@
                 </option>
 
             </select>
+
+            <span class="field-error"
+                  th:if="${#fields.hasErrors('role')}"
+                  th:errors="*{role}">
+            </span>
         </label>
 
         <!-- Buttons -->
