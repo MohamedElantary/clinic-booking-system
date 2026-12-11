@@ -1,14 +1,29 @@
 package com.clinic.clinic.dto;
 
-
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public class DoctorRequest {
 
-
+    
+@NotBlank (message ="الاسم مطلوب" )
+@Size(max = 100, message = "الاسم لا يزيد عن 100 حرف")
     private  String fullName;
+    
+@NotBlank (message ="رقم الهاتف مطلوب" )
+@Pattern (
+    regexp = "^01[0125][0-9]{8}$",
+    message = "رقم الهاتف يجب أن يكون رقمًا مصريًا صحيحًا مكونًا من 11 رقمًا"
+)
     private String phone;
-    private Long userId;
-    private Long specializationId;
+    @NotNull (message = "يجب اختيار المستخدم")
+private Long userId;
+
+    
+@NotNull(message = "يجب اختيار التخصص")
+private Long specializationId;
 
 
  public DoctorRequest() {

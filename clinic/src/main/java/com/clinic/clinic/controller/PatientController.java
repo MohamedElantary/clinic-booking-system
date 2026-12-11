@@ -1,8 +1,10 @@
 
 package com.clinic.clinic.controller;
 
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +17,8 @@ import com.clinic.clinic.dto.PatientResponse;
 import com.clinic.clinic.exception.DuplicateResourceException;
 import com.clinic.clinic.exception.InvalidRequestException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/patients")
@@ -43,7 +47,13 @@ public class PatientController {
 
     // 3. حفظ المريض الجديد
     @PostMapping("/save")
-    public String addPatient(@ModelAttribute("patient") PatientRequest request, Model model) {
+    public String addPatient(@Valid  @ModelAttribute("patient") PatientRequest request,BindingResult result , Model model) {
+        if (result.hasErrors()){
+        model.addAttribute("users", patientService.findAvailableUsers());
+         return "Patient/add-patient";
+
+
+        }
         try {
             patientService.addPatient(request);
             return "redirect:/patients";
@@ -77,7 +87,13 @@ public class PatientController {
 
     // 5. حفظ التعديل
     @PostMapping("/update/{id}")
-    public String updatePatient(@PathVariable Long id, @ModelAttribute("patient") PatientRequest request,Model model) {
+    public String updatePatient(@PathVariable Long id,@Valid   @ModelAttribute("patient") PatientRequest request,BindingResult result ,Model model) {
+        if(result.hasErrors()){
+         model.addAttribute("patientId", id);
+         model.addAttribute("users", patientService.findAvailableUsers());
+            return "Patient/edit-patient";
+
+        }
         try {
             patientService.updatePatient(id, request);
             return "redirect:/patients";
