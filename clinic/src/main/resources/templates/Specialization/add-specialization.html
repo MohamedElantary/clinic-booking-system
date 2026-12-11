@@ -81,6 +81,13 @@
             margin-top: 30px;
         }
 
+        .field-error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+            display: block;
+        }
+
         .btn {
             display: inline-block;
             padding: 11px 20px;
@@ -140,14 +147,19 @@
           th:object="${specialization}"
           method="post">
 
-        <label>
-            Specialization Name
+<label for="name">
+    Specialization Name
+</label>
 
-            <input type="text"
-                   th:field="*{name}"
-                   placeholder="Enter specialization name"
-                   required>
-        </label>
+<input type="text"
+       id="name"
+       th:field="*{name}"
+       placeholder="Enter specialization name">
+
+<div class="field-error"
+     th:if="${#fields.hasErrors('name')}"
+     th:errors="*{name}">
+</div>
 
         <div class="buttons">
 
