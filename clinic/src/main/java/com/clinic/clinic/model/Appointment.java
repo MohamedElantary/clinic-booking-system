@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import com.clinic.clinic.validation.OnCreate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -16,6 +18,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "appointments")
@@ -25,20 +29,27 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull (message = "موعد الحجز مطلوب")
+    @Future(message = "يجب اختيار موعد في المستقبل")
     @Column(name = "appointment_time")
-    
-    private LocalDateTime appointmentTime;
+        private LocalDateTime appointmentTime;
 
+   
    @Enumerated(EnumType.STRING)
    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private AppointmentStatus status;
 
+
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn (name = "patient_id")
+    @NotNull(groups = OnCreate.class,message = "يجب اختيار المريض")
     private Patient patient;
+
 
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn (name = "doctor_id")
+    @NotNull(groups = OnCreate.class, message = "يجب اختيار الدكتور")
+
     private Doctor doctor;
 
     public Appointment() {

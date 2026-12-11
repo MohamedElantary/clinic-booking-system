@@ -154,6 +154,7 @@
 
     <h1>تعديل وقت الموعد</h1>
 
+    <!-- General Error -->
     <div class="error"
          th:if="${error}"
          th:text="${error}">
@@ -175,6 +176,7 @@
           th:object="${appointment}"
           method="post">
 
+        <!-- Appointment Time -->
         <label>
             وقت الموعد
 
@@ -182,6 +184,12 @@
                    th:field="*{appointmentTime}"
                    required>
         </label>
+
+        <!-- Appointment Time Validation -->
+        <div class="error"
+             th:if="${#fields.hasErrors('appointmentTime')}"
+             th:errors="*{appointmentTime}">
+        </div>
 
         <!-- Buttons -->
         <div class="buttons">

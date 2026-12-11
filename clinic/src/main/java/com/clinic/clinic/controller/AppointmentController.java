@@ -3,6 +3,7 @@ package com.clinic.clinic.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,6 +19,8 @@ import com.clinic.clinic.dto.AppointmentResponse;
 import com.clinic.clinic.exception.DuplicateResourceException;
 import com.clinic.clinic.exception.InvalidRequestException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/appointments")
@@ -50,7 +53,12 @@ public class AppointmentController {
 
     // 3. حفظ الحجز
     @PostMapping("/save")
-    public String addAppointment(@ModelAttribute("appointment") AppointmentRequest request, Model model) {
+    public String addAppointment(@Valid @ModelAttribute("appointment") AppointmentRequest request,BindingResult result, Model model) {
+               if(result.hasErrors()){
+   fillLists(model);
+        return "Appointments/add-appointment";
+
+        }
         try {
             appointmentService.addAppointment(request);
             return "redirect:/appointments";
@@ -83,7 +91,15 @@ public class AppointmentController {
 
     // 5. حفظ تعديل الوقت
     @PostMapping("/update/{id}")
-    public String updateAppointment(@PathVariable Long id, @ModelAttribute("appointment") AppointmentRequest request,Model model) {
+    public String updateAppointment(@PathVariable Long id,@Valid @ModelAttribute("appointment") AppointmentRequest request,
+    BindingResult result, Model model) 
+    {
+        if(result.hasErrors()){
+    model.addAttribute("appointmentId", id);
+    model.addAttribute("info", appointmentService.findById(id));
+           return "Appointments/edit-appointment";
+
+        }
         try {
             appointmentService.updateAppointment(id, request);
             return "redirect:/appointments";

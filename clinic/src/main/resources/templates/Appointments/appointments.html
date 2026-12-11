@@ -212,6 +212,7 @@
 
     <h1>المواعيد</h1>
 
+    <!-- Top Bar -->
     <div class="top-bar">
 
         <a class="btn btn-add" th:href="@{/appointments/add}">
@@ -220,11 +221,13 @@
 
     </div>
 
+    <!-- General Error -->
     <div class="error"
          th:if="${error}"
          th:text="${error}">
     </div>
 
+    <!-- Appointments Table -->
     <div class="table-wrapper">
 
         <table>
@@ -244,26 +247,34 @@
 
                 <tr th:each="a : ${appointments}">
 
+                    <!-- Appointment ID -->
                     <td th:text="${a.id}"></td>
 
+                    <!-- Doctor Name -->
                     <td th:text="${a.doctorName}"></td>
 
+                    <!-- Patient Name -->
                     <td th:text="${a.patientName}"></td>
 
+                    <!-- Appointment Time -->
                     <td th:text="${#temporals.format(a.appointmentTime, 'yyyy-MM-dd HH:mm')}"></td>
 
+                    <!-- Appointment Status -->
                     <td th:text="${a.status}"
                         th:class="${a.status}">
                     </td>
 
+                    <!-- Actions -->
                     <td class="actions">
 
+                        <!-- Edit -->
                         <a class="btn btn-edit"
                            th:if="${a.status.name() == 'PENDING'}"
                            th:href="@{/appointments/edit/{id}(id=${a.id})}">
                             تعديل الوقت
                         </a>
 
+                        <!-- Confirm -->
                         <form th:if="${a.status.name() == 'PENDING'}"
                               th:action="@{/appointments/confirm/{id}(id=${a.id})}"
                               method="post">
@@ -274,6 +285,7 @@
 
                         </form>
 
+                        <!-- Cancel -->
                         <form th:if="${a.status.name() != 'CANCELLED'}"
                               th:action="@{/appointments/cancel/{id}(id=${a.id})}"
                               method="post"
@@ -285,6 +297,7 @@
 
                         </form>
 
+                        <!-- Delete -->
                         <form th:action="@{/appointments/delete/{id}(id=${a.id})}"
                               method="post"
                               onsubmit="return confirm('متأكد من الحذف؟');">
@@ -299,6 +312,7 @@
 
                 </tr>
 
+                <!-- Empty Appointments -->
                 <tr th:if="${#lists.isEmpty(appointments)}">
                     <td colspan="6" class="empty">
                         لا توجد مواعيد
@@ -310,7 +324,7 @@
         </table>
 
     </div>
-
+    
 </div>
 
 </body>
