@@ -2,6 +2,7 @@ package com.clinic.clinic.Service;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,8 +15,11 @@ import com.clinic.clinic.model.User;
 public class UserService {
 
     private final UserRepository userRepository;
-    public UserService(UserRepository userRepository) {
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Get All Users
@@ -36,6 +40,7 @@ public class UserService {
             throw new DuplicateResourceException("Email already exists!");
         }
 
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
@@ -55,7 +60,7 @@ public class UserService {
         existingUser.setRole(updatedUser.getRole());
 
         if (updatedUser.getPassword() != null && !updatedUser.getPassword().isBlank()) {
-            existingUser.setPassword(updatedUser.getPassword());
+            existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
         }
 
         return userRepository.save(existingUser);
@@ -63,7 +68,7 @@ public class UserService {
 
     // Delete User
     @Transactional
-        public void deleteUser(Long id) {
+    public void deleteUser(Long id) {
         User user = findById(id);
         userRepository.delete(user);
     }

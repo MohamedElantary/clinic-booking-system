@@ -4,8 +4,10 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
+    <!-- تحديد إصدار بنية ملف Maven -->
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- إعدادات المشروع الأساسية والوراثة من Spring Boot -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -13,55 +15,59 @@
         <relativePath/>
     </parent>
 
+    <!-- تعريف اسم المشروع وبياناته الأساسية -->
     <groupId>com.clinic</groupId>
     <artifactId>clinic</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>clinic</name>
 
+    <!-- تحديد إصدار Java المستخدم في المشروع -->
     <properties>
         <java.version>17</java.version>
     </properties>
 
+    <!-- المكتبات التي يحتاجها المشروع للعمل -->
     <dependencies>
 
-        <!-- Spring Data JPA -->
+        <!-- توفير التعامل مع قواعد البيانات باستخدام JPA و Hibernate -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- Spring Web MVC -->
+        <!-- توفير Spring MVC لإنشاء Controllers والتعامل مع طلبات HTTP -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- Thymeleaf -->
+        <!-- توفير Thymeleaf لإنشاء صفحات HTML ديناميكية وربطها بالبيانات -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
-        <!-- H2 -->
+        <!-- توفير إعدادات ودعم واجهة H2 Console لتصفح قاعدة بيانات H2 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-h2console</artifactId>
         </dependency>
 
+        <!-- توفير قاعدة بيانات H2 للعمل أثناء التشغيل عند اختيارها -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- MySQL -->
+        <!-- توفير Driver للتعامل مع قاعدة بيانات MySQL -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- DevTools -->
+        <!-- توفير أدوات التطوير التي تساعد على إعادة تشغيل التطبيق تلقائيًا عند تعديل الكود -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
@@ -69,57 +75,94 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Testing -->
+        <!-- توفير المكتبات الأساسية لكتابة اختبارات المشروع باستخدام JUnit و Mockito وغيرها -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
+        <!-- توفير أدوات اختبار طبقة JPA وقواعد البيانات -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
             <scope>test</scope>
         </dependency>
 
+        <!-- توفير أدوات اختبار Controllers و Spring MVC -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- Mockito Agent -->
+        <!-- توفير Mockito لإنشاء Mock Objects ومحاكاة Dependencies أثناء الاختبارات -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
 
+        <!-- توفير أدوات التحقق من صحة البيانات باستخدام Annotations مثل NotBlank و Size و Email -->
         <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-validation</artifactId>
-    <scope>compile</scope>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- توفير Spring Security لحماية التطبيق وإدارة Authentication و Authorization -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- توفير أدوات اختبار إعدادات Spring Security والتحقق من صلاحيات المستخدمين -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.12.6</version>
+       </dependency>
+
+        <dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-impl</artifactId>
+    <version>0.12.6</version>
+    <scope>runtime</scope>
+    </dependency>
+
+    <dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-jackson</artifactId>
+    <version>0.12.6</version>
+    <scope>runtime</scope>
     </dependency>
 
 
     </dependencies>
 
-    <!-- Build -->
+    <!-- إعدادات بناء المشروع وتشغيله واختباره -->
     <build>
         <plugins>
 
-            <!-- Spring Boot -->
+            <!-- توفير Plugin لتشغيل تطبيق Spring Boot وتجهيزه للتعبئة -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
 
-            <!-- Resolve Mockito jar path -->
+            <!-- استخراج خصائص المكتبات من Maven لاستخدامها في إعدادات Plugins أخرى -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
+                        <!-- استخراج خصائص Dependencies مثل مسار ملف JAR -->
                         <goals>
                             <goal>properties</goal>
                         </goals>
@@ -127,14 +170,17 @@
                 </executions>
             </plugin>
 
-            <!-- Mockito Java Agent -->
+            <!-- إعداد Plugin المسؤول عن تشغيل اختبارات المشروع -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+
+                    <!-- تشغيل الاختبارات مع تفعيل Mockito كـ Java Agent لتجنب مشاكل Dynamic Agent Attachment -->
                     <argLine>
                         -javaagent:${org.mockito:mockito-core:jar}
                     </argLine>
+
                 </configuration>
             </plugin>
 
