@@ -36,9 +36,7 @@ public class AuthPageController {
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("register") RegisterRequest request,
-                           BindingResult result,
-                           Model model) {
+    public String register(@Valid @ModelAttribute("register") RegisterRequest request, BindingResult result, Model model) {
 
         if (result.hasErrors()) {
             return "register/register";

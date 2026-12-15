@@ -28,7 +28,6 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
-//     ده كلاس جاهز من Spring Security وظيفته الأساسية إنه يتأكد إن بيانات تسجيل الدخول صحيحة.
     private final JwtService jwtService;
     private final UserService userService;
     private final UserRepository userRepository;
