@@ -22,8 +22,7 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
 
-    public SecurityConfig(JwtService jwtService,
-                          CustomUserDetailsService userDetailsService) {
+    public SecurityConfig(JwtService jwtService, CustomUserDetailsService userDetailsService) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
     }

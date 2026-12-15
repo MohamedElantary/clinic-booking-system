@@ -23,9 +23,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
     }
+// مثال توكين
+// Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtb2hhbWVkQGdtYWlsLmNvbSJ9.signature123
+//     Authorization
+// اسم الـ Header اللي بنبعت فيه بيانات المصادقة.
+// Bearer
+// نوع المصادقة، ومعناه إن الطلب بيقدم Token كوسيلة لإثبات الهوية.
+// eyJhbGciOiJIUzI1NiJ9...
+// قيمة الـ JWT Token نفسه، وده اللي السيرفر بيتحقق منه.
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal( 
+        HttpServletRequest request,   //ده الطلب اللي جاي من المستخدم للسيرفر.
+        HttpServletResponse response, //ده الـ رد اللي السيرفر هيبعته للمستخدم
+        FilterChain filterChain       //- ده المسؤول عن تمرير الطلب للفلتر اللي بعده أو للمرحلة التالية في النظام.
+    )
             throws ServletException, IOException {
 
         String header = request.getHeader("Authorization");
@@ -34,8 +46,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
+        //token
+        //  Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtb2hhbWVkQGdtYWlsLmNvbSJ9.signature123
 
         String token = header.substring(7);
+        // eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtb2hhbWVkQGdtYWlsLmNvbSJ9.signature123
 
         if (jwtService.isTokenValid(token)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -44,8 +59,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
                 UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities());
+                new UsernamePasswordAuthenticationToken( userDetails, null, userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);
