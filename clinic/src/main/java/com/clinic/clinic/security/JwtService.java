@@ -24,7 +24,8 @@ public class JwtService {
     }
 
     public String generateToken(String email, String role) {
-        return Jwts.builder()
+        return 
+                Jwts.builder()    
                 .subject(email)
                 .claim("role", role)
                 .issuedAt(new Date())
@@ -34,7 +35,8 @@ public class JwtService {
     }
 
     public String extractEmail(String token) {
-        return Jwts.parser()
+        return
+                Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
@@ -44,7 +46,7 @@ public class JwtService {
 
     public boolean isTokenValid(String token) {
         try {
-            Jwts.parser()
+                    Jwts.parser()
                     .verifyWith(key)
                     .build()
                     .parseSignedClaims(token);

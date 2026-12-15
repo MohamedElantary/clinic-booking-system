@@ -1,5 +1,7 @@
 package com.clinic.clinic.ApiController;
 
+import javax.swing.Spring;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,14 +28,13 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
+//     ده كلاس جاهز من Spring Security وظيفته الأساسية إنه يتأكد إن بيانات تسجيل الدخول صحيحة.
     private final JwtService jwtService;
     private final UserService userService;
     private final UserRepository userRepository;
 
-    public AuthController(AuthenticationManager authenticationManager,
-                          JwtService jwtService,
-                          UserService userService,
-                          UserRepository userRepository) {
+    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService,
+           UserService userService, UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
@@ -42,7 +43,6 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
