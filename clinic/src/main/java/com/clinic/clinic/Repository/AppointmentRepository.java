@@ -10,20 +10,25 @@ import com.clinic.clinic.model.AppointmentStatus;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
-    // التحقق من وجود موعد لدكتور معين في وقت محدد، مع استثناء حالة معينة
+    // التحقق من وجود حجز لنفس الدكتور في نفس الموعد، بشرط أن تكون حالة الحجز مختلفة عن الحالة المحددة
     boolean existsByDoctorIdAndAppointmentTimeAndStatusNot(
-         Long doctorId, LocalDateTime appointmentTime, AppointmentStatus status);
+            Long doctorId, LocalDateTime appointmentTime, AppointmentStatus status);
 
-    // التحقق مما إذا كان الدكتور لديه أي مواعيد مسجلة
+    // التحقق من وجود أي حجوزات مرتبطة بدكتور معين
     boolean existsByDoctorId(Long doctorId);
 
-    // التحقق مما إذا كان المريض لديه أي مواعيد مسجلة
+    // التحقق من وجود أي حجوزات مرتبطة بمريض معين
     boolean existsByPatientId(Long patientId);
 
-    // Doctor ID جلب جميع المواعيد الخاصة بدكتور معين باستخدام 
+    // جلب جميع الحجوزات الخاصة بدكتور معين باستخدام رقم الدكتور
     List<Appointment> findByDoctorId(Long doctorId);
 
-    // Patient ID جلب جميع المواعيد الخاصة بمريض معين باستخدام 
+    // جلب جميع الحجوزات الخاصة بمريض معين باستخدام رقم المريض
     List<Appointment> findByPatientId(Long patientId);
 
+    // جلب جميع الحجوزات الخاصة بدكتور معين باستخدام الإيميل المرتبط بحساب المستخدم الخاص به
+    List<Appointment> findByDoctorUserEmail(String email);
+
+    // جلب جميع الحجوزات الخاصة بمريض معين باستخدام الإيميل المرتبط بحساب المستخدم الخاص به
+    List<Appointment> findByPatientUserEmail(String email);
 }

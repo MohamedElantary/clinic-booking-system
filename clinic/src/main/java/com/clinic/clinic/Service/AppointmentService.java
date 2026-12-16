@@ -3,6 +3,7 @@ package com.clinic.clinic.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,6 +12,7 @@ import com.clinic.clinic.Repository.DoctorRepository;
 import com.clinic.clinic.Repository.PatientRepository;
 import com.clinic.clinic.dto.AppointmentRequest;
 import com.clinic.clinic.dto.AppointmentResponse;
+import com.clinic.clinic.exception.AccessForbiddenException;
 import com.clinic.clinic.exception.DuplicateResourceException;
 import com.clinic.clinic.exception.InvalidRequestException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
@@ -26,48 +28,53 @@ public class AppointmentService {
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
 
-    public AppointmentService(AppointmentRepository appointmentRepository,
-                              DoctorRepository doctorRepository,
-                              PatientRepository patientRepository) {
+    public AppointmentService(AppointmentRepository appointmentRepository, DoctorRepository doctorRepository,  PatientRepository patientRepository) {
         this.appointmentRepository = appointmentRepository;
         this.doctorRepository = doctorRepository;
         this.patientRepository = patientRepository;
     }
 
-    // Get All Appointments
+    // المدير يشوف الكل، والدكتور مواعيده، والمريض مواعيده
     @Transactional(readOnly = true)
-    public List<AppointmentResponse> findAll() {
-        return appointmentRepository.findAll()
-                .stream()
+    public List<AppointmentResponse> findAll(Authentication auth) {
+
+        List<Appointment> appointments;
+
+        if (hasRole(auth, "ROLE_ADMIN")) {
+            appointments = appointmentRepository.findAll();
+        } else if (hasRole(auth, "ROLE_DOCTOR")) {
+            appointments = appointmentRepository.findByDoctorUserEmail(auth.getName());
+        } else {
+            appointments = appointmentRepository.findByPatientUserEmail(auth.getName());
+        }
+
+        return appointments.stream()
                 .map(this::convertToResponse)
                 .toList();
     }
 
-    // Get Appointment By ID
     @Transactional(readOnly = true)
-    public AppointmentResponse findById(Long id) {
-        return convertToResponse(getAppointmentOrThrow(id));
+    public AppointmentResponse findById(Long id, Authentication auth) {
+        Appointment appointment = getAppointmentOrThrow(id);
+        checkAccess(appointment, auth);
+        return convertToResponse(appointment);
     }
 
-    // Book Appointment
+    // الحجز: المريض باسمه من التوكن، والمدير يحدد patientId
     @Transactional
-    public AppointmentResponse addAppointment(AppointmentRequest request) {
+    public AppointmentResponse addAppointment(AppointmentRequest request, Authentication auth) {
 
         if (request.getDoctorId() == null) {
             throw new InvalidRequestException("Doctor id is required");
-        }
-        if (request.getPatientId() == null) {
-            throw new InvalidRequestException("Patient id is required");
         }
         if (request.getAppointmentTime() == null) {
             throw new InvalidRequestException("Appointment time is required");
         }
 
+        Patient patient = resolvePatient(request, auth);
+
         Doctor doctor = doctorRepository.findById(request.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor Not Found"));
-
-        Patient patient = patientRepository.findById(request.getPatientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Patient Not Found"));
 
         validateFutureTime(request.getAppointmentTime());
         validateDoctorIsFree(doctor.getId(), request.getAppointmentTime());
@@ -81,12 +88,12 @@ public class AppointmentService {
         return convertToResponse(appointmentRepository.save(appointment));
     }
 
-    // Update Appointment 
-    //PENDING الوقت بس، للمواعيد  
     @Transactional
-    public AppointmentResponse updateAppointment(Long id, AppointmentRequest request) {
+    public AppointmentResponse updateAppointment(Long id, AppointmentRequest request,
+                                                 Authentication auth) {
 
         Appointment appointment = getAppointmentOrThrow(id);
+        checkAccess(appointment, auth);
 
         if (appointment.getStatus() != AppointmentStatus.PENDING) {
             throw new InvalidRequestException("Only pending appointments can be updated");
@@ -107,11 +114,11 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
-//  بس PENDING  من Confirm 
     @Transactional
-    public AppointmentResponse confirmAppointment(Long id) {
+    public AppointmentResponse confirmAppointment(Long id, Authentication auth) {
 
         Appointment appointment = getAppointmentOrThrow(id);
+        checkAccess(appointment, auth);
 
         if (appointment.getStatus() != AppointmentStatus.PENDING) {
             throw new InvalidRequestException("Only pending appointments can be confirmed");
@@ -121,11 +128,11 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
-    //  ( PENDING أو CONFIRMED)  من  Cancel
     @Transactional
-    public AppointmentResponse cancelAppointment(Long id) {
+    public AppointmentResponse cancelAppointment(Long id, Authentication auth) {
 
         Appointment appointment = getAppointmentOrThrow(id);
+        checkAccess(appointment, auth);
 
         if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
             throw new InvalidRequestException("Appointment is already cancelled");
@@ -135,20 +142,60 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
-    // Delete Appointment
+    // الحذف للمدير بس (متحكم فيه من SecurityConfig)
     @Transactional
     public void deleteAppointment(Long id) {
         appointmentRepository.delete(getAppointmentOrThrow(id));
     }
 
-    // الوقت لازم يكون في المستقبل
+    // ---------- دوال مساعدة ----------
+
+    private Patient resolvePatient(AppointmentRequest request, Authentication auth) {
+
+        if (hasRole(auth, "ROLE_PATIENT")) {
+            return patientRepository.findByUserEmail(auth.getName())
+                    .orElseThrow(() -> new InvalidRequestException(
+                            "No patient profile is linked to your account"));
+        }
+
+        if (request.getPatientId() == null) {
+            throw new InvalidRequestException("Patient id is required");
+        }
+
+        return patientRepository.findById(request.getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient Not Found"));
+    }
+
+    private boolean hasRole(Authentication auth, String role) {
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals(role));
+    }
+
+    // المدير يعدّي، والباقي لازم يكون دكتور الموعد أو مريضه
+    private void checkAccess(Appointment appointment, Authentication auth) {
+
+        if (hasRole(auth, "ROLE_ADMIN")) {
+            return;
+        }
+
+        String email = auth.getName();
+
+        boolean isDoctorOfAppointment =
+                appointment.getDoctor().getUser().getEmail().equals(email);
+        boolean isPatientOfAppointment =
+                appointment.getPatient().getUser().getEmail().equals(email);
+
+        if (!isDoctorOfAppointment && !isPatientOfAppointment) {
+            throw new AccessForbiddenException("You are not allowed to access this appointment");
+        }
+    }
+
     private void validateFutureTime(LocalDateTime time) {
         if (!time.isAfter(LocalDateTime.now())) {
             throw new InvalidRequestException("Appointment time must be in the future");
         }
     }
 
-    // الدكتور مش محجوز في نفس الوقت (المواعيد الملغية مش بتتحسب)
     private void validateDoctorIsFree(Long doctorId, LocalDateTime time) {
         if (appointmentRepository.existsByDoctorIdAndAppointmentTimeAndStatusNot(
                 doctorId, time, AppointmentStatus.CANCELLED)) {
