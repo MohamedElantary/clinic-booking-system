@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -29,35 +30,44 @@ public class AppointmentRestController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AppointmentResponse>> findAll() {
-        return ResponseEntity.ok(appointmentService.findAll());
+    public ResponseEntity<List<AppointmentResponse>> findAll(Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.findAll(authentication));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AppointmentResponse> findById(@PathVariable Long id) {
-        return ResponseEntity.ok(appointmentService.findById(id));
+    public ResponseEntity<AppointmentResponse> findById(@PathVariable Long id,
+                                                        Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.findById(id, authentication));
     }
 
     @PostMapping
-    public ResponseEntity<AppointmentResponse> addAppointment(@RequestBody AppointmentRequest request) {
-        AppointmentResponse saved = appointmentService.addAppointment(request);
+    public ResponseEntity<AppointmentResponse> addAppointment(
+            @RequestBody AppointmentRequest request,
+            Authentication authentication) {
+        AppointmentResponse saved = appointmentService.addAppointment(request, authentication);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AppointmentResponse> updateAppointment(@PathVariable Long id,
-     @RequestBody AppointmentRequest request) {
-        return ResponseEntity.ok(appointmentService.updateAppointment(id, request));
+    public ResponseEntity<AppointmentResponse> updateAppointment(
+            @PathVariable Long id,
+            @RequestBody AppointmentRequest request,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.updateAppointment(id, request, authentication));
     }
 
     @PatchMapping("/{id}/confirm")
-    public ResponseEntity<AppointmentResponse> confirmAppointment(@PathVariable Long id) {
-        return ResponseEntity.ok(appointmentService.confirmAppointment(id));
+    public ResponseEntity<AppointmentResponse> confirmAppointment(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.confirmAppointment(id, authentication));
     }
 
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<AppointmentResponse> cancelAppointment(@PathVariable Long id) {
-        return ResponseEntity.ok(appointmentService.cancelAppointment(id));
+    public ResponseEntity<AppointmentResponse> cancelAppointment(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(appointmentService.cancelAppointment(id, authentication));
     }
 
     @DeleteMapping("/{id}")
