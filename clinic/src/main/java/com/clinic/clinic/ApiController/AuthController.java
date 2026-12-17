@@ -1,7 +1,5 @@
 package com.clinic.clinic.ApiController;
 
-import javax.swing.Spring;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.clinic.clinic.Repository.UserRepository;
-import com.clinic.clinic.Service.UserService;
+import com.clinic.clinic.Service.RegistrationService;
 import com.clinic.clinic.dto.AuthResponse;
 import com.clinic.clinic.dto.LoginRequest;
 import com.clinic.clinic.dto.RegisterRequest;
@@ -29,19 +27,22 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final UserService userService;
+    private final RegistrationService registrationService;
     private final UserRepository userRepository;
 
-    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService,
-           UserService userService, UserRepository userRepository) {
+    public AuthController(AuthenticationManager authenticationManager,
+                          JwtService jwtService,
+                          RegistrationService registrationService,
+                          UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
-        this.userService = userService;
+        this.registrationService = registrationService;
         this.userRepository = userRepository;
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
@@ -58,12 +59,7 @@ public class AuthController {
     public ResponseEntity<UserSummaryResponse> register(
             @Valid @RequestBody RegisterRequest request) {
 
-        User user = new User();
-        user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());
-        user.setRole(User.Role.PATIENT);
-
-        User saved = userService.addUser(user);
+        User saved = registrationService.registerPatient(request);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new UserSummaryResponse(

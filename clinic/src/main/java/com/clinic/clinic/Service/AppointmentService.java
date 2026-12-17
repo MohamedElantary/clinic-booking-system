@@ -1,3 +1,4 @@
+
 package com.clinic.clinic.Service;
 
 import java.time.LocalDateTime;
@@ -34,7 +35,7 @@ public class AppointmentService {
         this.patientRepository = patientRepository;
     }
 
-    // المدير يشوف الكل، والدكتور مواعيده، والمريض مواعيده
+    // المدير يشوف كل المواعيد، والدكتور يشوف مواعيده فقط، والمريض يشوف مواعيده فقط
     @Transactional(readOnly = true)
     public List<AppointmentResponse> findAll(Authentication auth) {
 
@@ -53,6 +54,7 @@ public class AppointmentService {
                 .toList();
     }
 
+    // البحث عن موعد باستخدام رقمه، مع التأكد أن المستخدم لديه صلاحية الوصول إليه
     @Transactional(readOnly = true)
     public AppointmentResponse findById(Long id, Authentication auth) {
         Appointment appointment = getAppointmentOrThrow(id);
@@ -60,7 +62,7 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
-    // الحجز: المريض باسمه من التوكن، والمدير يحدد patientId
+    // إنشاء موعد جديد، حيث يتم تحديد المريض تلقائياً من حسابه إذا كان مريضاً، أو يحدده المدير بنفسه
     @Transactional
     public AppointmentResponse addAppointment(AppointmentRequest request, Authentication auth) {
 
@@ -88,6 +90,7 @@ public class AppointmentService {
         return convertToResponse(appointmentRepository.save(appointment));
     }
 
+    // تعديل موعد موجود، بشرط أن تكون حالته قيد الانتظار، مع التحقق من الصلاحيات والوقت الجديد
     @Transactional
     public AppointmentResponse updateAppointment(Long id, AppointmentRequest request,
                                                  Authentication auth) {
@@ -114,6 +117,7 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
+    // تأكيد الموعد وتغيير حالته من قيد الانتظار إلى مؤكد، بشرط أن تكون حالته الحالية قيد الانتظار
     @Transactional
     public AppointmentResponse confirmAppointment(Long id, Authentication auth) {
 
@@ -128,6 +132,7 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
+    // إلغاء الموعد وتغيير حالته إلى ملغي، مع منع إلغاء الموعد إذا كان ملغياً بالفعل
     @Transactional
     public AppointmentResponse cancelAppointment(Long id, Authentication auth) {
 
@@ -142,7 +147,7 @@ public class AppointmentService {
         return convertToResponse(appointment);
     }
 
-    // الحذف للمدير بس (متحكم فيه من SecurityConfig)
+    // حذف موعد من قاعدة البيانات، وهذه العملية مخصصة للمدير فقط وفقاً لإعدادات الحماية
     @Transactional
     public void deleteAppointment(Long id) {
         appointmentRepository.delete(getAppointmentOrThrow(id));
@@ -150,6 +155,7 @@ public class AppointmentService {
 
     // ---------- دوال مساعدة ----------
 
+    // تحديد المريض الذي سيتم حجز الموعد له، فإذا كان المستخدم مريضاً يتم جلب ملفه تلقائياً، أما المدير فيحدد رقم المريض
     private Patient resolvePatient(AppointmentRequest request, Authentication auth) {
 
         if (hasRole(auth, "ROLE_PATIENT")) {
@@ -166,12 +172,15 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Patient Not Found"));
     }
 
+    // التحقق مما إذا كان المستخدم يمتلك صلاحية معينة عن طريق البحث عن دوره ضمن الصلاحيات المرتبطة بحسابه
     private boolean hasRole(Authentication auth, String role) {
-        return auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals(role));
+        return auth.getAuthorities()
+        //   الخاصة بالمستخدم الحالي.(Authorities) دي بترجع قائمة الصلاحيات 
+        .stream() 
+        .anyMatch(a -> a.getAuthority().equals(role));
     }
 
-    // المدير يعدّي، والباقي لازم يكون دكتور الموعد أو مريضه
+    // التحقق من أن المستخدم مسموح له بالتعامل مع الموعد، فالمدير مسموح له دائماً، أما غيره فيجب أن يكون الطبيب أو المريض المرتبط بالموعد
     private void checkAccess(Appointment appointment, Authentication auth) {
 
         if (hasRole(auth, "ROLE_ADMIN")) {
@@ -190,12 +199,14 @@ public class AppointmentService {
         }
     }
 
+    // التأكد من أن تاريخ ووقت الموعد لم يمر بعد، وأنه يقع في المستقبل
     private void validateFutureTime(LocalDateTime time) {
         if (!time.isAfter(LocalDateTime.now())) {
             throw new InvalidRequestException("Appointment time must be in the future");
         }
     }
 
+    // التأكد من أن الطبيب ليس لديه موعد آخر في نفس الوقت، مع تجاهل المواعيد التي تم إلغاؤها
     private void validateDoctorIsFree(Long doctorId, LocalDateTime time) {
         if (appointmentRepository.existsByDoctorIdAndAppointmentTimeAndStatusNot(
                 doctorId, time, AppointmentStatus.CANCELLED)) {
@@ -203,11 +214,13 @@ public class AppointmentService {
         }
     }
 
+    // البحث عن الموعد باستخدام رقمه، وإذا لم يكن موجوداً يتم إظهار استثناء يفيد بعدم العثور عليه
     private Appointment getAppointmentOrThrow(Long id) {
         return appointmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment Not Found"));
     }
 
+    // تحويل بيانات الموعد من الكيان المرتبط بقاعدة البيانات إلى كائن الاستجابة الذي يتم إرساله للمستخدم
     private AppointmentResponse convertToResponse(Appointment appointment) {
         return new AppointmentResponse(
                 appointment.getId(),

@@ -3,6 +3,7 @@ package com.clinic.clinic.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -22,7 +23,8 @@ public class SecurityConfig {
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
 
-    public SecurityConfig(JwtService jwtService, CustomUserDetailsService userDetailsService) {
+    public SecurityConfig(JwtService jwtService,
+                          CustomUserDetailsService userDetailsService) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
     }
@@ -47,8 +49,34 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // مفتوح للكل
                 .requestMatchers("/api/auth/**").permitAll()
-                .anyRequest().authenticated())
+
+                // قراءة الأطباء والتخصصات لأي مسجّل دخول
+                .requestMatchers(HttpMethod.GET,
+                        "/api/doctors", "/api/doctors/**",
+                        "/api/specializations", "/api/specializations/**").authenticated()
+
+                // باقي عمليات الأطباء والتخصصات والمستخدمين والمرضى: للمدير بس
+                .requestMatchers("/api/doctors/**", "/api/specializations/**",
+                        "/api/users/**", "/api/patients/**").hasRole("ADMIN")
+
+                // المواعيد
+                .requestMatchers(HttpMethod.GET,
+                        "/api/appointments", "/api/appointments/*").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/appointments")
+                        .hasAnyRole("PATIENT", "ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/appointments/*")
+                        .hasAnyRole("PATIENT", "ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/appointments/*/confirm")
+                        .hasAnyRole("DOCTOR", "ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/appointments/*/cancel")
+                        .authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/appointments/*")
+                        .hasRole("ADMIN")
+
+                // أي حاجة تانية ممنوعة
+                .anyRequest().denyAll())
             .exceptionHandling(e -> e
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(
@@ -63,10 +91,18 @@ public class SecurityConfig {
     public SecurityFilterChain webChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/").hasRole("ADMIN")
                 .requestMatchers("/login", "/register", "/error").permitAll()
+
                 .requestMatchers("/users/**", "/specializations/**",
-                                 "/doctors/**", "/patients/**").hasRole("ADMIN")
+                        "/doctors/**", "/patients/**").hasRole("ADMIN")
+
+                .requestMatchers("/appointments/add", "/appointments/save",
+                        "/appointments/edit/**", "/appointments/update/**")
+                        .hasAnyRole("PATIENT", "ADMIN")
+                .requestMatchers("/appointments/confirm/**")
+                        .hasAnyRole("DOCTOR", "ADMIN")
+                .requestMatchers("/appointments/delete/**").hasRole("ADMIN")
+
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")
