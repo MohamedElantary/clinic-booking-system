@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
 
@@ -172,10 +171,6 @@
                 <option th:each="d : ${doctors}"
                         th:value="${d.id}"
                         th:text="${d.fullName + ' - ' + d.specializationName}">
-                            <div th:if="${#fields.hasErrors('doctorId')}"
-                                th:errors="*{doctorId}"
-                                class="error">
-                            </div>
                 </option>
 
             </select>
@@ -183,13 +178,13 @@
             <span class="hint"
                   th:if="${#lists.isEmpty(doctors)}">
 
-                لا يوجد أطباء، أضف دكتور الأول.
+                لا يوجد أطباء.
 
             </span>
         </label>
 
         <!-- Patient -->
-        <label>
+        <label th:if="${isAdmin}">
             المريض
 
             <select th:field="*{patientId}" required>
@@ -202,20 +197,16 @@
                         th:value="${p.id}"
                         th:text="${p.fullName}">
                 </option>
-                    <div th:if="${#fields.hasErrors('patientId')}"
-                th:errors="*{patientId}"
-                class="error">
-            </div>
 
             </select>
-
-            <span class="hint"
-                  th:if="${#lists.isEmpty(patients)}">
-
-                لا يوجد مرضى، أضف مريض الأول.
-
-            </span>
         </label>
+
+        <p class="hint"
+           th:unless="${isAdmin}">
+
+            سيتم الحجز باسمك.
+
+        </p>
 
         <!-- Appointment Time -->
         <label>
@@ -224,10 +215,6 @@
             <input type="datetime-local"
                    th:field="*{appointmentTime}"
                    required>
-                   <div th:if="${#fields.hasErrors('appointmentTime')}"
-                        th:errors="*{appointmentTime}"
-                        class="error">
-                    </div>
         </label>
 
         <!-- Buttons -->
