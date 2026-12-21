@@ -29,10 +29,9 @@ public class Appointment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull (message = "موعد الحجز مطلوب")
-    @Future(message = "يجب اختيار موعد في المستقبل")
-    @Column(name = "appointment_time")
-        private LocalDateTime appointmentTime;
+
+@Column(name = "appointment_time", nullable = false)
+private LocalDateTime appointmentTime;
 
    
    @Enumerated(EnumType.STRING)
