@@ -168,8 +168,11 @@ public class AppointmentController {
         }
     }
 
+    //DOCTOR  تصبح  ROLE_DOCTOR فمثلاً  ROLE_ بتجيب أول صلاحية للمستخدم وتحذف منها  roleOf()
     private String roleOf(Authentication authentication) {
-        return authentication.getAuthorities().iterator().next()
-                .getAuthority().replace("ROLE_", "");
+        return authentication.getAuthorities()    //بتجيب كل الصلاحيات الخاصة بالمستخدم الحالي.
+        .iterator()   //بتحول مجموعة الصلاحيات إلى اليتراتور وده بيسمح لنا نمر على عناصرها.
+        .next()      //بتجيب أول عنصر من مجموعة الصلاحيات.
+        .getAuthority().replace("ROLE_", "");   // بيحذف كلمة 
     }
 }
