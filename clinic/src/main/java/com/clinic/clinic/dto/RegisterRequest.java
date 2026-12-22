@@ -27,9 +27,9 @@ public class RegisterRequest {
     @Size(max = 100, message = "الاسم لا يزيد عن 100 حرف")
 
     private String fullName;
+    
 
     @Pattern(regexp = "^$|^[0-9+]{7,20}$", message = "رقم التليفون غير صحيح")
-
     private String phone;
 
     @Past(message = "تاريخ الميلاد لازم يكون في الماضي")

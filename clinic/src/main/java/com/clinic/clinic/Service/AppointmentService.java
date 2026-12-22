@@ -49,7 +49,8 @@ public class AppointmentService {
             appointments = appointmentRepository.findByPatientUserEmail(auth.getName());
         }
 
-        return appointments.stream()
+        return appointments
+                .stream()
                 .map(this::convertToResponse)
                 .toList();
     }
@@ -92,7 +93,7 @@ public class AppointmentService {
 
     // تعديل موعد موجود، بشرط أن تكون حالته قيد الانتظار، مع التحقق من الصلاحيات والوقت الجديد
     @Transactional
-    public AppointmentResponse updateAppointment(Long id, AppointmentRequest request, Authentication auth) {
+    public AppointmentResponse updateAppointment(Long id, AppointmentRequest request,    Authentication auth) {
 
         Appointment appointment = getAppointmentOrThrow(id);
         checkAccess(appointment, auth);

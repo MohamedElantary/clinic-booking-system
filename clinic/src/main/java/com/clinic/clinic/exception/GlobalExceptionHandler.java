@@ -38,8 +38,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationErrorResponse> handleValidation(
-            MethodArgumentNotValidException e) {
+    public ResponseEntity<ValidationErrorResponse> handleValidation( MethodArgumentNotValidException e) {
 
         Map<String, String> errors = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors()

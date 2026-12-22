@@ -12,7 +12,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     // التحقق من وجود حجز لنفس الدكتور في نفس الموعد، بشرط أن تكون حالة الحجز مختلفة عن الحالة المحددة
     boolean existsByDoctorIdAndAppointmentTimeAndStatusNot(
-            Long doctorId, LocalDateTime appointmentTime, AppointmentStatus status);
+    Long doctorId, LocalDateTime appointmentTime, AppointmentStatus status);
 
     // التحقق من وجود أي حجوزات مرتبطة بدكتور معين
     boolean existsByDoctorId(Long doctorId);
