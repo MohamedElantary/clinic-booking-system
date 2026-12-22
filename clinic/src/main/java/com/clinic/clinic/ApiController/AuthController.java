@@ -31,9 +31,7 @@ public class AuthController {
     private final UserRepository userRepository;
 
     public AuthController(AuthenticationManager authenticationManager,
-                          JwtService jwtService,
-                          RegistrationService registrationService,
-                          UserRepository userRepository) {
+  JwtService jwtService,RegistrationService registrationService,UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.registrationService = registrationService;
@@ -42,7 +40,6 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
