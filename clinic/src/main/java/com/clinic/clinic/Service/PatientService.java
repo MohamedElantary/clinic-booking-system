@@ -14,17 +14,23 @@ import com.clinic.clinic.exception.InvalidRequestException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
 import com.clinic.clinic.model.Patient;
 import com.clinic.clinic.model.User;
+import com.clinic.clinic.Repository.AppointmentRepository;
 
 @Service
 public class PatientService {
 
     private final PatientRepository patientRepository;
     private final UserRepository userRepository;
+    private final AppointmentRepository appointmentRepository;
+public PatientService(
+        PatientRepository patientRepository,
+        UserRepository userRepository,
+        AppointmentRepository appointmentRepository) {
 
-    public PatientService(PatientRepository patientRepository, UserRepository userRepository) {
-        this.patientRepository = patientRepository;
-        this.userRepository = userRepository;
-    }
+    this.patientRepository = patientRepository;
+    this.userRepository = userRepository;
+    this.appointmentRepository = appointmentRepository;
+}
 
     // Get All Patients
     public List<PatientResponse> findAll() {
@@ -87,10 +93,19 @@ public class PatientService {
     }
 
     // Delete Patient
-    @Transactional
-    public void deletePatient(Long id) {
-        patientRepository.delete(getPatientOrThrow(id));
+ @Transactional
+public void deletePatient(Long id) {
+
+    Patient patient = getPatientOrThrow(id);
+
+    if (appointmentRepository.existsByPatientId(patient.getId())) {
+        throw new DuplicateResourceException(
+                "Cannot delete patient because he has appointments"
+        );
     }
+
+    patientRepository.delete(patient);
+}
 
     // المستخدمين المتاحين للربط بمريض جديد
 public List<User> findAvailableUsers() {

@@ -3,11 +3,9 @@ package com.clinic.clinic.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.clinic.clinic.Repository.AppointmentRepository;
 import com.clinic.clinic.Repository.DoctorRepository;
 import com.clinic.clinic.Repository.PatientRepository;
