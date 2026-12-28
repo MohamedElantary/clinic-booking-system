@@ -7,15 +7,15 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import com.clinic.clinic.model.Doctor;
 import com.clinic.clinic.model.Specialization;
 import com.clinic.clinic.model.User;
 
 @DataJpaTest
-@AutoConfigureTestDatabase (replace = AutoConfigureTestDatabase.Replace.NONE)
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class DoctorRepositoryTest {
 
     @Autowired
