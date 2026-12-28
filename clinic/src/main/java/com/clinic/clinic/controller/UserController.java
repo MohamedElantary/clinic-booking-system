@@ -1,3 +1,4 @@
+
 package com.clinic.clinic.controller;
 
 import java.util.List;
@@ -34,7 +35,7 @@ public class UserController {
     public String findAll(Model model) {
         List<User> users = userService.findAll();
         model.addAttribute("users", users);
-        return "users";
+        return "user/users";
     }
 
     // 2. فتح نموذج إضافة مستخدم
@@ -42,18 +43,19 @@ public class UserController {
     public String showAddForm(Model model) {
         model.addAttribute("user", new User());
         model.addAttribute("roles", User.Role.values());
-        return "add-user";
+        return "user/add-user";
     }
 
     // 3. حفظ المستخدم الجديد
     @PostMapping("/users/save")
-    public String addUser(@Validated(OnCreate.class) @ModelAttribute("user") User user,
-                          BindingResult result,
-                          Model model) {
+    public String addUser(
+            @Validated(OnCreate.class) @ModelAttribute("user") User user,
+            BindingResult result,
+            Model model) {
 
         if (result.hasErrors()) {
             model.addAttribute("roles", User.Role.values());
-            return "add-user";
+            return "user/add-user";
         }
 
         try {
@@ -61,8 +63,9 @@ public class UserController {
         } catch (DuplicateResourceException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("roles", User.Role.values());
-            return "add-user";
+            return "user/add-user";
         }
+
         return "redirect:/users";
     }
 
@@ -72,20 +75,21 @@ public class UserController {
         User user = userService.findById(id);
         model.addAttribute("user", user);
         model.addAttribute("roles", User.Role.values());
-        return "edit-user";
+        return "user/edit-user";
     }
 
     // 5. حفظ التعديلات
     @PostMapping("/users/update/{id}")
-    public String updateUser(@PathVariable Long id,
-                             @Valid @ModelAttribute("user") User updatedUser,
-                             BindingResult result,
-                             Model model) {
+    public String updateUser(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("user") User updatedUser,
+            BindingResult result,
+            Model model) {
 
         if (result.hasErrors()) {
             updatedUser.setId(id);
             model.addAttribute("roles", User.Role.values());
-            return "edit-user";
+            return "user/edit-user";
         }
 
         try {
@@ -94,15 +98,18 @@ public class UserController {
             updatedUser.setId(id);
             model.addAttribute("error", e.getMessage());
             model.addAttribute("roles", User.Role.values());
-            return "edit-user";
+            return "user/edit-user";
         }
+
         return "redirect:/users";
     }
 
     // 6. حذف المستخدم
     @PostMapping("/users/delete/{id}")
-    public String deleteUser(@PathVariable Long id,
-                             RedirectAttributes redirectAttributes) {
+    public String deleteUser(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
         try {
             userService.deleteUser(id);
         } catch (DuplicateResourceException e) {
@@ -110,6 +117,7 @@ public class UserController {
         } catch (ResourceNotFoundException e) {
             // اتحذف قبل كده
         }
+
         return "redirect:/users";
     }
 }
