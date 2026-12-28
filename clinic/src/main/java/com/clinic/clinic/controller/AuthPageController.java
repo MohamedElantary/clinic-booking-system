@@ -1,3 +1,4 @@
+
 package com.clinic.clinic.controller;
 
 import org.springframework.stereotype.Controller;
@@ -34,9 +35,10 @@ public class AuthPageController {
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("register") RegisterRequest request,
-                           BindingResult result,
-                           Model model) {
+    public String register(
+            @Valid @ModelAttribute("register") RegisterRequest request,
+            BindingResult result,
+            Model model) {
 
         if (result.hasErrors()) {
             return "register/register";
@@ -44,9 +46,10 @@ public class AuthPageController {
 
         try {
             registrationService.registerPatient(request);
+
         } catch (DuplicateResourceException e) {
-            model.addAttribute("error", e.getMessage());
-            return "register";
+            model.addAttribute("error", "الإيميل مستخدم بالفعل، من فضلك استخدم إيميل آخر.");
+            return "register/register";
         }
 
         return "redirect:/login?registered";

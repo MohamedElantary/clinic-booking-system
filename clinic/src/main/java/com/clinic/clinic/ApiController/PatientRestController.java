@@ -1,4 +1,3 @@
-
 package com.clinic.clinic.ApiController;
 
 import java.util.List;
