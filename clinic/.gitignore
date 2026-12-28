@@ -35,4 +35,6 @@ target/
 .idea/
 *.iml
 .vscode/
-src/main/resources/application.properties
+.env
+*.env
+application-local.properties
