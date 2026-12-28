@@ -16,6 +16,7 @@ import com.clinic.clinic.exception.ResourceNotFoundException;
 import com.clinic.clinic.model.Doctor;
 import com.clinic.clinic.model.Specialization;
 import com.clinic.clinic.model.User;
+import com.clinic.clinic.Repository.AppointmentRepository;
 
 @Service
 public class DoctorService {
@@ -23,12 +24,20 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
     private final SpecializationRepository specializationRepository;
+private final AppointmentRepository appointmentRepository;
 
-    public DoctorService(DoctorRepository doctorRepository,UserRepository userRepository, SpecializationRepository specializationRepository) {
-        this.doctorRepository = doctorRepository;
-        this.userRepository = userRepository;
-        this.specializationRepository = specializationRepository;
-    }
+
+public DoctorService(
+        DoctorRepository doctorRepository,
+        UserRepository userRepository,
+        SpecializationRepository specializationRepository,
+        AppointmentRepository appointmentRepository) {
+
+    this.doctorRepository = doctorRepository;
+    this.userRepository = userRepository;
+    this.specializationRepository = specializationRepository;
+    this.appointmentRepository = appointmentRepository;
+}
 
     // Get All Doctors
     @Transactional(readOnly = true)
@@ -113,10 +122,19 @@ public class DoctorService {
     }
 
     // Delete Doctor
-    @Transactional
-    public void deleteDoctor(Long id) {
-        doctorRepository.delete(getDoctorOrThrow(id));
+ @Transactional
+public void deleteDoctor(Long id) {
+
+    Doctor doctor = getDoctorOrThrow(id);
+
+    if (appointmentRepository.existsByDoctorId(doctor.getId())) {
+        throw new DuplicateResourceException(
+                "Cannot delete doctor because he has appointments"
+        );
     }
+
+    doctorRepository.delete(doctor);
+}
 
     // دالة مساعدة: تجيب الدكتور أو ترمي 404
     private Doctor getDoctorOrThrow(Long id) {

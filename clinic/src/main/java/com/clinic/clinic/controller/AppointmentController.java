@@ -103,8 +103,7 @@ public class AppointmentController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            AppointmentResponse existing =
-                    appointmentService.findById(id, authentication);
+            AppointmentResponse existing = appointmentService.findById(id, authentication);
 
             AppointmentRequest request = new AppointmentRequest();
 
@@ -143,8 +142,7 @@ public class AppointmentController {
 
             model.addAttribute("appointmentId", id);
 
-            model.addAttribute("info",
-                    appointmentService.findById(id, authentication));
+            model.addAttribute("info",appointmentService.findById(id, authentication));
 
             return "Appointments/edit-appointment";
         }
