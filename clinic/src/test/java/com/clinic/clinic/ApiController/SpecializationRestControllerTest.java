@@ -186,6 +186,28 @@ return request -> {
                 .andExpect(status().isOk());
     }
 
+        @Test
+    void findAll_shouldReturnOnlyIdAndName() throws Exception {
+        when(specializationService.findAll()).thenReturn(List.of(spec(1L, "Cardiology")));
+
+        mockMvc.perform(get("/api/specializations"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].name").value("Cardiology"))
+                .andExpect(jsonPath("$[0].doctors").doesNotExist());
+    }
+
+    @Test
+    void add_shouldReturn400_whenNameIsBlank() throws Exception {
+        mockMvc.perform(post("/api/specializations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
+
+        verifyNoInteractions(specializationService);
+    }
+
     @Test
     void patient_shouldGet403_onAdd() throws Exception {
 
