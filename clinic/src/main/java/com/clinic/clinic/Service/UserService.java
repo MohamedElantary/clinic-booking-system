@@ -6,6 +6,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.clinic.clinic.Repository.DoctorRepository;
+import com.clinic.clinic.Repository.PatientRepository;
 import com.clinic.clinic.Repository.UserRepository;
 import com.clinic.clinic.exception.DuplicateResourceException;
 import com.clinic.clinic.exception.ResourceNotFoundException;
@@ -16,10 +18,17 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final DoctorRepository doctorRepository;
+    private final PatientRepository patientRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository,
+                       PasswordEncoder passwordEncoder,
+                       DoctorRepository doctorRepository,
+                       PatientRepository patientRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.doctorRepository = doctorRepository;
+        this.patientRepository = patientRepository;
     }
 
     // Get All Users
@@ -66,10 +75,22 @@ public class UserService {
         return userRepository.save(existingUser);
     }
 
-    // Delete User
+    // Delete User (ممنوع لو مربوط ببروفايل دكتور أو مريض)
     @Transactional
     public void deleteUser(Long id) {
+
         User user = findById(id);
+
+        if (doctorRepository.existsByUserId(id)) {
+            throw new DuplicateResourceException(
+                    "Cannot delete user: linked to a doctor profile");
+        }
+
+        if (patientRepository.existsByUserId(id)) {
+            throw new DuplicateResourceException(
+                    "Cannot delete user: linked to a patient profile");
+        }
+
         userRepository.delete(user);
     }
 }

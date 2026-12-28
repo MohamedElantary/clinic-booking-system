@@ -12,6 +12,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.clinic.clinic.Repository.DoctorRepository;
+import com.clinic.clinic.Repository.PatientRepository;
 
 import com.clinic.clinic.Repository.UserRepository;
 import com.clinic.clinic.exception.DuplicateResourceException;
@@ -26,6 +28,12 @@ class UserServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+        @Mock
+    private DoctorRepository doctorRepository;
+
+    @Mock
+    private PatientRepository patientRepository;
 
     @InjectMocks
     private UserService userService;
@@ -140,6 +148,25 @@ class UserServiceTest {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> userService.deleteUser(99L));
+        verify(userRepository, never()).delete(any());
+    }
+        @Test
+    void deleteUser_shouldThrow_whenUserHasDoctorProfile() {
+        User existing = new User(1L, "a@clinic.com", "hash", User.Role.DOCTOR);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(doctorRepository.existsByUserId(1L)).thenReturn(true);
+
+        assertThrows(DuplicateResourceException.class, () -> userService.deleteUser(1L));
+        verify(userRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteUser_shouldThrow_whenUserHasPatientProfile() {
+        User existing = new User(1L, "a@clinic.com", "hash", User.Role.PATIENT);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(patientRepository.existsByUserId(1L)).thenReturn(true);
+
+        assertThrows(DuplicateResourceException.class, () -> userService.deleteUser(1L));
         verify(userRepository, never()).delete(any());
     }
 }
