@@ -17,7 +17,6 @@ public class AppointmentRequest {
     private Long doctorId;
 
     
-    @NotNull (message = "يجب اختيار المريض")
     private Long patientId;
 
     public AppointmentRequest() {

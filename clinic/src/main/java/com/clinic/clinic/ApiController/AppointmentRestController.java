@@ -1,3 +1,4 @@
+
 package com.clinic.clinic.ApiController;
 
 import java.util.List;
@@ -18,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.clinic.clinic.Service.AppointmentService;
 import com.clinic.clinic.dto.AppointmentRequest;
 import com.clinic.clinic.dto.AppointmentResponse;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/appointments")
@@ -42,7 +45,7 @@ public class AppointmentRestController {
 
     @PostMapping
     public ResponseEntity<AppointmentResponse> addAppointment(
-            @RequestBody AppointmentRequest request,
+            @Valid @RequestBody AppointmentRequest request,
             Authentication authentication) {
         AppointmentResponse saved = appointmentService.addAppointment(request, authentication);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -51,7 +54,7 @@ public class AppointmentRestController {
     @PutMapping("/{id}")
     public ResponseEntity<AppointmentResponse> updateAppointment(
             @PathVariable Long id,
-            @RequestBody AppointmentRequest request,
+            @Valid @RequestBody AppointmentRequest request,
             Authentication authentication) {
         return ResponseEntity.ok(appointmentService.updateAppointment(id, request, authentication));
     }

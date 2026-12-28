@@ -14,11 +14,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
+import jakarta.validation.Valid;
+
 import com.clinic.clinic.Service.SpecializationService;
 import com.clinic.clinic.model.Specialization;
 
 @RestController
-@RequestMapping("api/specializations")
+@RequestMapping("/api/specializations")
 public class SpecializationRestController {
 
     private final SpecializationService specializationService;
@@ -29,7 +31,7 @@ public class SpecializationRestController {
 
     // 1. Get All Specializations
     @GetMapping
-    public ResponseEntity <List<Specialization>> findAll() {
+    public ResponseEntity<List<Specialization>> findAll() {
         return ResponseEntity.ok(specializationService.findAll());
     }
 
@@ -41,20 +43,28 @@ public class SpecializationRestController {
 
     // 3. Add New Specialization
     @PostMapping
-    public ResponseEntity <Specialization> addSpecialization(@RequestBody Specialization specialization) {
-        Specialization savedSpecialization = specializationService.addSpecialization(specialization);
+    public ResponseEntity<Specialization> addSpecialization(
+            @Valid @RequestBody Specialization specialization) {
+
+        Specialization savedSpecialization =
+                specializationService.addSpecialization(specialization);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(savedSpecialization);
     }
 
     // 4. Update Specialization
     @PutMapping("/{id}")
-    public ResponseEntity <Specialization> updateSpecialization(@PathVariable Long id, @RequestBody Specialization updatespecialization) {
-        return ResponseEntity.ok(specializationService.updateSpecialization( id, updatespecialization));    
+    public ResponseEntity<Specialization> updateSpecialization(
+            @PathVariable Long id,
+            @Valid @RequestBody Specialization updatespecialization) {
+
+        return ResponseEntity.ok(
+                specializationService.updateSpecialization(id, updatespecialization));
     }
 
     // 5. Delete Specialization
-    @DeleteMapping ("/{id}")
-    public ResponseEntity <Void> deleteSpecialization(@PathVariable Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSpecialization(@PathVariable Long id) {
         specializationService.deleteSpecialization(id);
         return ResponseEntity.noContent().build();
     }

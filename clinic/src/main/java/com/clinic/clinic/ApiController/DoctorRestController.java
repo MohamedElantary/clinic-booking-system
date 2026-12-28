@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 import com.clinic.clinic.Service.DoctorService;
 import com.clinic.clinic.dto.DoctorRequest;
 import com.clinic.clinic.dto.DoctorResponse;
@@ -41,14 +43,20 @@ public class DoctorRestController {
 
     // 3. إضافة دكتور جديد
     @PostMapping
-    public ResponseEntity<DoctorResponse> addDoctor(@RequestBody DoctorRequest request) {
+    public ResponseEntity<DoctorResponse> addDoctor(
+            @Valid @RequestBody DoctorRequest request) {
+
         DoctorResponse saved = doctorService.addDoctor(request);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // 4. تحديث بيانات دكتور موجود
     @PutMapping("/{id}")
-    public ResponseEntity<DoctorResponse> updateDoctor(@PathVariable Long id,  @RequestBody DoctorRequest request) {
+    public ResponseEntity<DoctorResponse> updateDoctor(
+            @PathVariable Long id,
+            @Valid @RequestBody DoctorRequest request) {
+
         return ResponseEntity.ok(doctorService.updateDoctor(id, request));
     }
 

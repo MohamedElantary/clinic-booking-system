@@ -1,3 +1,4 @@
+
 package com.clinic.clinic.ApiController;
 
 import java.util.List;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
 
 import com.clinic.clinic.Service.PatientService;
 import com.clinic.clinic.dto.PatientRequest;
@@ -41,14 +44,20 @@ public class PatientRestController {
 
     // 3. Add New Patient
     @PostMapping
-    public ResponseEntity<PatientResponse> addPatient(@RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> addPatient(
+            @Valid @RequestBody PatientRequest request) {
+
         PatientResponse saved = patientService.addPatient(request);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // 4. Update Patient
     @PutMapping("/{id}")
-    public ResponseEntity<PatientResponse> updatePatient(@PathVariable Long id, @RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> updatePatient(
+            @PathVariable Long id,
+            @Valid @RequestBody PatientRequest request) {
+
         return ResponseEntity.ok(patientService.updatePatient(id, request));
     }
 
