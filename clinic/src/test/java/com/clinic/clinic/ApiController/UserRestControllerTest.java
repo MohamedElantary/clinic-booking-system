@@ -2,6 +2,7 @@ package com.clinic.clinic.ApiController;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -247,5 +248,15 @@ void setUp() {
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService);
+    }
+
+        @Test
+    void deleteUser_shouldReturn409_whenUserHasProfile() throws Exception {
+        doThrow(new DuplicateResourceException("Cannot delete user: linked to a doctor profile"))
+                .when(userService).deleteUser(1L);
+
+        mockMvc.perform(delete("/api/users/1"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
     }
 }
