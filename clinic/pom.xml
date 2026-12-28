@@ -110,6 +110,12 @@
             <scope>compile</scope>
         </dependency>
 
+        <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security-test</artifactId>
+    <scope>test</scope>
+</dependency>
+
         <!-- توفير Spring Security لحماية التطبيق وإدارة Authentication و Authorization -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

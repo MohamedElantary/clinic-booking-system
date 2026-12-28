@@ -1,11 +1,9 @@
 package com.clinic.clinic.Repository;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,41 +18,46 @@ class UserRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
- 
-    // Test 1: Save User
-    //لما نحفظ اليوزر بيتولد اي دي تلقائي 
+
+private User saveUser(String email, User.Role role) {
+    return userRepository.save(
+        new User(null, email, "hashed-password", role)
+    );
+}
+
+    private String uniqueEmail() {
+        return "repo-" + UUID.randomUUID() + "@test.com";
+    }
+
     @Test
     void save_shouldGenerateId() {
-
-        User saved = userRepository.save( new User(null, "repo-test1@clinic.com", "123456", User.Role.PATIENT)  );
+        User saved = saveUser(uniqueEmail(), User.Role.PATIENT);
 
         assertNotNull(saved.getId());
     }
 
-    // Test 2: Find User By Email
     @Test
     void findByEmail_shouldReturnUser() {
+        String email = uniqueEmail();
+        saveUser(email, User.Role.DOCTOR);
 
-        userRepository.save(  new User(null, "repo-test2@clinic.com", "123456", User.Role.DOCTOR)
-        );
-
-        Optional<User> found = userRepository.findByEmail("repo-test2@clinic.com");
+        Optional<User> found = userRepository.findByEmail(email);
 
         assertTrue(found.isPresent());
-
         assertEquals(User.Role.DOCTOR, found.get().getRole());
     }
 
-    // Test 3: Check If Email Exists
+    @Test
+    void findByEmail_shouldReturnEmpty_whenNotFound() {
+        assertTrue(userRepository.findByEmail("nobody-" + UUID.randomUUID() + "@test.com").isEmpty());
+    }
+
     @Test
     void existsByEmail_shouldReturnTrueOnlyWhenExists() {
+        String email = uniqueEmail();
+        saveUser(email, User.Role.ADMIN);
 
-        userRepository.save(
-                new User(null, "repo-test3@clinic.com", "123456", User.Role.ADMIN)
-        );
-
-        assertTrue(userRepository.existsByEmail("repo-test3@clinic.com"));
-
-        assertFalse(userRepository.existsByEmail("nobody@clinic.com"));
+        assertTrue(userRepository.existsByEmail(email));
+        assertFalse(userRepository.existsByEmail("nobody-" + UUID.randomUUID() + "@test.com"));
     }
 }

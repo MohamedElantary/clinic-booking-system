@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+
 import com.clinic.clinic.model.Patient;
 import com.clinic.clinic.model.User;
 
@@ -48,6 +49,15 @@ class PatientRepositoryTest {
 
         assertTrue(patientRepository.existsByUserId(linked.getId()));
         assertFalse(patientRepository.existsByUserId(unlinked.getId()));
+    }
+
+    @Test
+    void findByUserEmail_shouldReturnPatient() {
+        User user = saveUser(User.Role.PATIENT);
+        savePatient(user);
+
+        assertTrue(patientRepository.findByUserEmail(user.getEmail()).isPresent());
+        assertTrue(patientRepository.findByUserEmail("nobody@test.com").isEmpty());
     }
 
     @Test
