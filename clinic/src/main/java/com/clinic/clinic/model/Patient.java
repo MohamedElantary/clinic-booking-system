@@ -38,11 +38,8 @@ public class Patient {
     @Column (name = "full_name")
     private String fullName;
 
-@NotBlank (message ="رقم الهاتف مطلوب" )
-@Pattern (
-    regexp = "^01[0125][0-9]{8}$",
-    message = "رقم الهاتف يجب أن يكون رقمًا مصريًا صحيحًا مكونًا من 11 رقمًا"
-)
+
+
     @Column (name = "phone")
     private String phone;
 

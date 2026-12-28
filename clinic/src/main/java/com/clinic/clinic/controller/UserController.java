@@ -36,7 +36,7 @@ public class UserController {
 
         model.addAttribute("users", users);
 
-        return "User/users";
+        return "user/users";
     }
 
     // 2. فتح نموذج إضافة مستخدم
@@ -46,7 +46,7 @@ public class UserController {
         model.addAttribute("user", new User());
         model.addAttribute("roles", User.Role.values());
 
-        return "User/add-user";
+        return "user/add-user";
     }
 
     // 3. حفظ المستخدم الجديد
@@ -60,7 +60,7 @@ public class UserController {
 
             model.addAttribute("roles", User.Role.values());
 
-            return "User/add-user";
+            return "user/add-user";
         }
 
         try {
@@ -72,7 +72,7 @@ public class UserController {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("roles", User.Role.values());
 
-            return "User/add-user";
+            return "user/add-user";
         }
 
         return "redirect:/users";
@@ -89,7 +89,7 @@ public class UserController {
         model.addAttribute("user", user);
         model.addAttribute("roles", User.Role.values());
 
-        return "User/edit-user";
+        return "user/edit-user";
     }
 
     // 5. حفظ التعديلات
@@ -105,7 +105,7 @@ public class UserController {
             updatedUser.setId(id);
             model.addAttribute("roles", User.Role.values());
 
-            return "User/edit-user";
+            return "user/edit-user";
         }
 
         try {
@@ -118,7 +118,7 @@ public class UserController {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("roles", User.Role.values());
 
-            return "User/edit-user";
+            return "user/edit-user";
         }
 
         return "redirect:/users";
