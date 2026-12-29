@@ -1,131 +1,282 @@
-Clinic Management System
-A clinic management system built with Spring Boot, MySQL and Thymeleaf. Admins manage users, medical specializations, doctors and patients, and book appointments between doctors and patients; the same data is also served through a JSON API secured with JWT. It is a personal project I am building to practise Spring Boot, and it is still in progress.
+# Clinic Booking System
 
-Features
-Accounts and roles
+A clinic appointment booking application built with **Spring Boot**. Patients register and book appointments, doctors confirm or cancel the ones assigned to them, and admins manage users, doctors, patients and specializations.
 
-Sign up and sign in with email and password; passwords are hashed with BCrypt.
-Three roles: ADMIN, DOCTOR, PATIENT.
-The web pages use form login with a session. The /api endpoints are stateless and expect a JWT bearer token.
-Server-side validation on the forms: email format, password length, Egyptian mobile number, birth date in the past. Messages are in Arabic.
-Admin area (Thymeleaf pages, ADMIN role)
+The app exposes both a **server-rendered web UI** (Thymeleaf, session login) and a **secured REST API** (JWT), with role-based access control and ownership checks on appointments.
 
-Users: list, add, edit, delete. Role assignment, duplicate email rejected.
-Specializations: list, add, edit, delete. A specialization assigned to a doctor cannot be deleted.
-Doctors: list, add, edit, delete. Each doctor is linked to one user account with the DOCTOR role and to one specialization, and a user cannot be linked to two doctors.
-Patients: list, add, edit, delete. Each patient is linked to one user account with the PATIENT role.
-Appointments: list, book, edit the time, confirm, cancel, delete.
-Appointment rules
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen)
+![MySQL](https://img.shields.io/badge/MySQL-8-blue)
 
-A new booking starts as PENDING. Only pending appointments can have their time changed or be confirmed.
-The appointment time must be in the future.
-The same doctor cannot be booked twice at the same date and time; cancelled appointments do not block the slot.
-Visibility follows the role: an admin sees every appointment, a doctor sees their own, a patient sees their own. Opening someone else's appointment is rejected with 403.
-REST API
+## Features
 
-POST /api/auth/register and POST /api/auth/login, which returns a JWT.
-GET, POST, PUT and DELETE on /api/users, /api/patients, /api/doctors, /api/specializations and /api/appointments.
-PATCH /api/appointments/{id}/confirm and PATCH /api/appointments/{id}/cancel.
-JSON errors with matching status codes: 404 not found, 409 duplicate, 400 invalid request, 403 forbidden, 401 bad credentials. Validation failures return a field-to-message map.
-Tech stack
-Java 17, Spring Boot 4.2.0
-Spring MVC with Thymeleaf templates (Arabic, RTL) and Bean Validation
-Spring Data JPA and Hibernate
-Spring Security: form login with sessions for the pages, JWT (jjwt 0.12.6) for the API
-MySQL 8 as the main database, H2 in memory as an option
-Maven wrapper included; JUnit 5 and Mockito for tests
-How to run it locally
-The Spring Boot application lives in the clinic/ folder. The repository root only holds this README, so run the commands below from inside clinic/.
+- **Authentication**: BCrypt password hashing, JWT login for the REST API, form login with sessions for the web pages.
+- **Three roles** with different permissions (see the table below). Public registration always creates a `PATIENT`; a client can never pick its own role.
+- **Appointment booking** with business rules: the time must be in the future, a doctor cannot be double-booked, and appointments follow a clear lifecycle (`PENDING` → `CONFIRMED` / `CANCELLED`).
+- **Ownership checks**: a patient only sees and manages their own appointments, a doctor only sees theirs. The patient is taken from the logged-in user, never from the request.
+- **Validation** (Bean Validation) with field-level error messages in the forms and in the REST responses.
+- **Consistent error responses** from the API (`400`, `401`, `403`, `404`, `409`) and safe deletes that return `409` instead of failing when a record is still in use.
+- **Test suite**: repositories, services, REST controllers and security rules.
 
-1.
-Requirements: JDK 17 or newer. MySQL 8 if you want a database that survives a restart; H2 also works and needs nothing installed. Maven is not required, the wrapper is in the repo.
-2.
-Create the database (MySQL):
-   CREATE DATABASE clinic_db;
-   
+## Roles and permissions
 
-3.
-Create the file clinic/src/main/resources/application.properties. It is listed in .gitignore and is not in the repository, and the app will not start without it because the JWT settings are required:
-```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/clinic_db
-   spring.datasource.username=root
-   spring.datasource.password=your_password
-   spring.jpa.hibernate.ddl-auto=update
+| | Admin | Doctor | Patient |
+|---|---|---|---|
+| Users, patients | Full management | - | - |
+| Doctors, specializations | Full management | Read (API) | Read (API) |
+| View appointments | All | Own only | Own only |
+| Book an appointment | For any patient | - | For themselves |
+| Edit appointment time (pending only) | Any | - | Own only |
+| Confirm an appointment | Any | Own only | - |
+| Cancel an appointment | Any | Own only | Own only |
+| Delete an appointment | Yes | - | - |
 
-jwt.secret=replace-with-a-random-string-of-at-least-32-characters
-   jwt.expiration-ms=86400000
-   ```
+## Tech stack
 
-To run on H2 instead, replace the four datasource and JPA lines with:
+- Java 17
+- Spring Boot 4.2 (Spring MVC, Spring Data JPA, Spring Security, Bean Validation)
+- Hibernate and MySQL
+- Thymeleaf for the web UI
+- JWT using [jjwt](https://github.com/jwtk/jjwt) 0.12.6
+- JUnit 5, Mockito, MockMvc and Spring Security Test
 
-   spring.datasource.url=jdbc:h2:mem:clinic
-   
+## Architecture
 
-Hibernate creates the tables on startup, and the data is gone when the app stops.
+```
+Controller (MVC pages / REST)  ->  Service (business rules)  ->  Repository (JPA)  ->  MySQL
+```
 
-4.
-Start the application:
-   cd clinic
-   ./mvnw spring-boot:run
-   
+- DTOs are used where entities should not be exposed (patients, doctors, appointments, specializations, auth).
+- Two security filter chains:
+  - `/api/**`: stateless, JWT in the `Authorization: Bearer <token>` header, CSRF disabled.
+  - Everything else (web pages): session login form with CSRF protection.
+- Custom exceptions (`ResourceNotFound`, `DuplicateResource`, `InvalidRequest`, `AccessForbidden`) are translated to HTTP status codes by a global handler.
 
-On Windows use mvnw.cmd spring-boot:run. The app is served at http://localhost:8080.
+## Getting started
 
-5.
-Create the first admin. The register page only creates a PATIENT account, so register at http://localhost:8080/register and then change the role in the database:
-   UPDATE users SET role = 'ADMIN' WHERE email = 'you@example.com';
-   
+### Prerequisites
 
-Sign in at http://localhost:8080/login. The admin pages are /users, /specializations, /doctors, /patients and /appointments.
+- JDK 17 or newer
+- MySQL 8 or newer
+- Nothing else to install: the Maven wrapper is included
 
-6.
-Run the tests:
-   ./mvnw test
-   
+### 1. Clone
 
-The repository tests use the configured datasource, so the properties file has to exist first.
+```bash
+git clone https://github.com/MohamedElantary/clinic-booking-system.git
+cd clinic-booking-system/clinic
+```
 
-A quick check of the API:
+All the commands below are run from the `clinic` folder (the one containing `pom.xml`).
 
+### 2. Create the database and tables
+
+From the `clinic` folder, run the schema as a MySQL admin user (it creates `clinic_db` and the tables):
+
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+Then create a dedicated user for the application (choose your own strong password):
+
+```sql
+CREATE USER 'clinic_app'@'localhost' IDENTIFIED BY '<choose-a-strong-password>';
+GRANT SELECT, INSERT, UPDATE, DELETE ON clinic_db.* TO 'clinic_app'@'localhost';
+```
+
+The application connects as `clinic_app` (see `spring.datasource.username` in `src/main/resources/application.properties`). Change it there if you use another user. Hibernate does **not** create or modify tables (`ddl-auto=none`); `database/schema.sql` is the source of truth.
+
+### 3. Set the secrets as environment variables
+
+Secrets are never stored in the repository.
+
+| Variable | Description |
+|---|---|
+| `DB_PASSWORD` | Password of the MySQL user above |
+| `JWT_SECRET` | Random secret used to sign JWTs, **at least 32 characters** |
+
+Generate a secret:
+
+```bash
+# Linux / macOS
+openssl rand -base64 48
+```
+
+```powershell
+# Windows PowerShell
+$b = New-Object byte[] 48; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+
+Set them in the same terminal you will run the app from:
+
+```bash
+# Linux / macOS
+export DB_PASSWORD='...'
+export JWT_SECRET='...'
+```
+
+```powershell
+# Windows PowerShell
+$env:DB_PASSWORD="..."
+$env:JWT_SECRET="..."
+```
+
+### 4. Run
+
+```bash
+./mvnw spring-boot:run          # Linux / macOS
+.\mvnw.cmd spring-boot:run      # Windows
+```
+
+Open <http://localhost:8080/login>.
+
+### 5. Create the first admin
+
+Public registration creates patients only, so the first admin is promoted manually:
+
+1. Register an account at <http://localhost:8080/register>.
+2. Promote it in MySQL:
+
+```sql
+USE clinic_db;
+UPDATE users SET role = 'ADMIN' WHERE email = 'your-email@example.com';
+```
+
+3. Log in again. From the admin pages you can add specializations, create doctor accounts (add a user with the `DOCTOR` role, then link it from the Doctors page), and manage everything else.
+
+## Web pages
+
+| Page | Access |
+|---|---|
+| `/login`, `/register` | Public |
+| `/appointments` | Any logged-in user (filtered by role) |
+| `/appointments/add` | Patient, Admin |
+| `/users`, `/patients`, `/doctors`, `/specializations` | Admin |
+
+## REST API
+
+Base path: `/api`. Everything except `/api/auth/**` requires `Authorization: Bearer <token>`.
+
+### Authentication
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Create a patient account (role is always `PATIENT`) |
+| POST | `/api/auth/login` | Returns a JWT |
+
+```bash
+# Register
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"patient@example.com","password":"secret123","fullName":"Ahmed Ali","phone":"01012345678","birthDate":"1998-05-20"}'
+
+# Login
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"you@example.com","password":"your_password"}'
+  -d '{"email":"patient@example.com","password":"secret123"}'
+# => {"token":"eyJ..."}
+```
 
-curl http://localhost:8080/api/appointments \
-  -H "Authorization: Bearer <token>"
-Project structure
-.
+### Appointments
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/appointments` | Authenticated (own appointments; admin sees all) |
+| GET | `/api/appointments/{id}` | Owner or admin |
+| POST | `/api/appointments` | Patient (for themselves), Admin (any patient) |
+| PUT | `/api/appointments/{id}` | Owner patient, Admin (time only, pending only) |
+| PATCH | `/api/appointments/{id}/confirm` | Own doctor, Admin |
+| PATCH | `/api/appointments/{id}/cancel` | Patient or doctor of the appointment, Admin |
+| DELETE | `/api/appointments/{id}` | Admin |
+
+```bash
+# A patient books an appointment (the patient comes from the token)
+curl -X POST http://localhost:8080/api/appointments \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"doctorId":1,"appointmentTime":"2030-01-01T10:00:00"}'
+```
+
+### Doctors, specializations, users, patients
+
+| Resource | Read | Create / update / delete |
+|---|---|---|
+| `/api/doctors` | Any authenticated user | Admin |
+| `/api/specializations` | Any authenticated user | Admin |
+| `/api/users` | Admin | Admin |
+| `/api/patients` | Admin | Admin |
+
+### Error format
+
+```json
+{ "status": 404, "message": "Doctor Not Found" }
+```
+
+Validation errors include the failing fields:
+
+```json
+{
+  "status": 400,
+  "message": "Validation failed",
+  "errors": { "email": "صيغة الإيميل غير صحيحة" }
+}
+```
+
+## Business rules
+
+- An appointment time must be in the future.
+- A doctor cannot have two non-cancelled appointments at the same time. Cancelling frees the slot.
+- Status flow: `PENDING` → `CONFIRMED` → `CANCELLED`, or `PENDING` → `CANCELLED`. Only `PENDING` appointments can be confirmed or have their time changed.
+- A user, doctor, patient or specialization that is still referenced cannot be deleted (`409`).
+- A doctor account is linked to exactly one `DOCTOR` user, and a patient to exactly one `PATIENT` user.
+
+## Running the tests
+
+```bash
+./mvnw test          # Linux / macOS
+.\mvnw.cmd test      # Windows
+```
+
+- Service and security tests use Mockito and need nothing external.
+- Controller tests run with MockMvc and Spring Security Test.
+- **Repository tests run against your real MySQL database** (inside transactions that are rolled back), so MySQL must be running, `database/schema.sql` applied, and `DB_PASSWORD` set.
+
+## Project structure
+
+```
+clinic-booking-system/
 ├── README.md
-└── clinic/                            Spring Boot application
-    ├── mvnw, mvnw.cmd                 Maven wrapper
+└── clinic/
+    ├── database/schema.sql
     ├── pom.xml
-    └── src
-        ├── main
-        │   ├── java/com/clinic/clinic
-        │   │   ├── ClinicApplication.java
-        │   │   ├── model/             User, Doctor, Patient, Specialization, Appointment, AppointmentStatus
-        │   │   ├── Repository/        Spring Data JPA repositories
-        │   │   ├── Service/           business logic for users, doctors, patients, specializations, appointments
-        │   │   ├── controller/        MVC controllers for the Thymeleaf pages
-        │   │   ├── ApiController/     REST controllers under /api
-        │   │   ├── dto/               request and response objects
-        │   │   ├── security/          security config, JWT filter and service, user details service
-        │   │   ├── exception/         custom exceptions and the API and MVC handlers
-        │   │   └── validation/        validation groups
-        │   └── resources
-        │       └── templates/         Thymeleaf pages for users, patients, doctors, specializations,
-        │                              appointments, login and register
-        └── test/java/com/clinic/clinic
-            ├── Service/               unit tests with Mockito
-            ├── ApiController/         slice tests for the REST controllers
-            └── Repository/            JPA tests for the repositories
-Status
-Working today: user accounts with roles and BCrypt passwords, the admin area for users, specializations, doctors and patients, the appointment flow (book, change the time, confirm, cancel, delete) with the rules listed above, the REST API with JWT login, and the JSON error handling.
+    └── src/
+        ├── main/
+        │   ├── java/com/clinic/clinic/
+        │   │   ├── ApiController/   REST controllers
+        │   │   ├── controller/      MVC controllers (Thymeleaf pages)
+        │   │   ├── Service/         business logic
+        │   │   ├── Repository/      Spring Data JPA repositories
+        │   │   ├── model/           JPA entities
+        │   │   ├── dto/             request / response objects
+        │   │   ├── exception/       custom exceptions and the global handler
+        │   │   ├── security/        JWT, filter, security configuration
+        │   │   └── validation/      validation groups
+        │   └── resources/
+        │       ├── templates/       Thymeleaf pages
+        │       └── application.properties
+        └── test/                    repository, service, controller and security tests
+```
 
-In progress and next:
+## Roadmap
 
-The appointment service now takes the logged-in user for its role checks. The appointment controllers and their tests still call the older methods, so a build from main fails in that layer until those calls are updated. That is the next commit.
-Registration creates the login account only. The linked patient record still has to be added by an admin, so a patient who registers cannot book yet.
-There is no doctor schedule or slot model. A doctor can be booked at any future date and time, and only the exact same timestamp counts as a clash.
-The repository tests use a placeholder @DataJpaTest annotation that sits in the same package. It needs to be replaced with Spring's annotation so those tests start a context.
-No pagination or search on the list pages.
+- [ ] Swagger / OpenAPI documentation
+- [ ] Docker and Docker Compose (app + MySQL)
+- [ ] GitHub Actions CI to run the tests on every push
+- [ ] Search, filtering and pagination for appointments
+- [ ] Doctor working hours and fixed appointment slots
+- [ ] Email notifications and refresh tokens
+- [ ] Screenshots
+
+## License
+
+No license has been chosen yet.
