@@ -7,6 +7,7 @@ The app exposes both a **server-rendered web UI** (Thymeleaf, session login) and
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8-blue)
+![CI](https://github.com/MohamedElantary/clinic-booking-system/actions/workflows/ci.yml/badge.svg)
 
 ## Features
 
@@ -42,7 +43,7 @@ The app exposes both a **server-rendered web UI** (Thymeleaf, session login) and
 
 ## Architecture
 
-```
+```text
 Controller (MVC pages / REST)  ->  Service (business rules)  ->  Repository (JPA)  ->  MySQL
 ```
 
@@ -63,7 +64,7 @@ cp .env.example .env     # Windows PowerShell: Copy-Item .env.example .env
 docker compose up --build
 ```
 
-Open <http://localhost:8080/login>. The database and tables are created automatically on the first start from `database/schema.sql`. MySQL is also exposed on `127.0.0.1:3307` for tools like MySQL Workbench.
+Open <http://localhost:8080/login>. The database and tables are created automatically on the first start from `database/schema.sql`. MySQL is also exposed on `127.0.0.1:3306` for tools like MySQL Workbench.
 
 To promote your first admin after registering:
 
@@ -240,7 +241,9 @@ Validation errors include the failing fields:
 {
   "status": 400,
   "message": "Validation failed",
-  "errors": { "email": "صيغة الإيميل غير صحيحة" }
+  "errors": {
+    "email": "صيغة الإيميل غير صحيحة"
+  }
 }
 ```
 
@@ -265,8 +268,12 @@ Validation errors include the failing fields:
 
 ## Project structure
 
+```text
 clinic-booking-system/
 ├── README.md
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 └── clinic/
     ├── database/
     │   └── schema.sql
@@ -290,11 +297,13 @@ clinic-booking-system/
         │       ├── templates/       Thymeleaf pages
         │       └── application.properties
         └── test/                    repository, service, controller and security tests
+```
 
 ## Roadmap
 
 - [ ] Swagger / OpenAPI documentation
-- [x] Docker and Docker Compose (app + MySQL)- [ ] GitHub Actions CI to run the tests on every push
+- [x] Docker and Docker Compose (app + MySQL)
+- [x] GitHub Actions CI to run the tests on every push
 - [ ] Search, filtering and pagination for appointments
 - [ ] Doctor working hours and fixed appointment slots
 - [ ] Email notifications and refresh tokens
