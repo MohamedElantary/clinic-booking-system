@@ -55,16 +55,23 @@ Controller (MVC pages / REST)  ->  Service (business rules)  ->  Repository (JPA
 
 ## Run with Docker (quickest way)
 
-Requires Docker with Compose.
+Requires Docker with Compose. From the `clinic` folder:
 
 ```bash
-cd clinic
-cp .env.example .env     # Windows PowerShell: Copy-Item .env.example .env
-# edit .env and set real values for the passwords and JWT_SECRET
+bash scripts/generate-env.sh        # creates .env with random passwords and JWT secret
 docker compose up --build
 ```
 
-Open <http://localhost:8080/login>. The database and tables are created automatically on the first start from `database/schema.sql`. MySQL is also exposed on `127.0.0.1:3306` for tools like MySQL Workbench.
+On Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\generate-env.ps1
+docker compose up --build
+```
+
+`.env` is git-ignored. `.env.example` documents the variables but has **empty values on purpose**: Docker Compose refuses to start until every secret is set, so the app never runs with default credentials. The scripts accept `APP_TIMEZONE` (default `UTC`), which the "appointment must be in the future" rule uses.
+
+Open <http://localhost:8080/login>. The database and tables are created automatically on the first start from `database/schema.sql`. Inside Compose the app talks to MySQL on `db:3306`; from your machine MySQL is exposed on `127.0.0.1:3308` (for tools like MySQL Workbench).
 
 To promote your first admin after registering:
 
@@ -73,7 +80,7 @@ docker compose exec db mysql -u root -p clinic_db \
   -e "UPDATE users SET role='ADMIN' WHERE email='your-email@example.com';"
 ```
 
-Stop with `docker compose down` (add `-v` to also delete the database volume).
+The root password is the `MYSQL_ROOT_PASSWORD` value in `.env`. Stop with `docker compose down` (add `-v` to also delete the database volume, which is also needed after regenerating `.env`).
 
 ## Getting started
 
@@ -257,6 +264,8 @@ Validation errors include the failing fields:
 
 ## Running the tests
 
+The Spring context needs both secrets, so set `DB_PASSWORD` and `JWT_SECRET` first (same as step 3 of *Getting started*), make sure MySQL is running and `database/schema.sql` has been applied, then:
+
 ```bash
 ./mvnw test          # Linux / macOS
 .\mvnw.cmd test      # Windows
@@ -264,8 +273,7 @@ Validation errors include the failing fields:
 
 - Service and security tests use Mockito and need nothing external.
 - Controller tests run with MockMvc and Spring Security Test.
-- **Repository tests run against your real MySQL database** (inside transactions that are rolled back), so MySQL must be running, `database/schema.sql` applied, and `DB_PASSWORD` set.
-
+- **Repository tests run against your real MySQL database** (inside transactions that are rolled back), using the connection configured in `application.properties`: MySQL on `localhost:3306`, database `clinic_db`.
 ## Project structure
 
 ```text
