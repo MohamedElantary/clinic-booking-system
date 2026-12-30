@@ -11,6 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import jakarta.validation.ConstraintViolationException;
+
 @RestControllerAdvice(basePackages = "com.clinic.clinic.ApiController")
 public class GlobalExceptionHandler {
 
@@ -39,7 +41,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ValidationErrorResponse> handleValidation( MethodArgumentNotValidException e) {
+    public ResponseEntity<ValidationErrorResponse> handleValidation(
+            MethodArgumentNotValidException e) {
 
         Map<String, String> errors = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors()
@@ -49,15 +52,32 @@ public class GlobalExceptionHandler {
                 .body(new ValidationErrorResponse(400, "Validation failed", errors));
     }
 
+    // شبكة أمان: قيود الكيانات (JPA) لما تفشل وقت الحفظ
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ValidationErrorResponse> handleConstraintViolation(
+            ConstraintViolationException e) {
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        e.getConstraintViolations().forEach(v -> {
+            String path = v.getPropertyPath().toString();
+            String field = path.substring(path.lastIndexOf('.') + 1);
+            errors.putIfAbsent(field, v.getMessage());
+        });
+
+        return ResponseEntity.badRequest()
+                .body(new ValidationErrorResponse(400, "Validation failed", errors));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409,
+                        "Operation violates data integrity: the record may be in use"));
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(new ErrorResponse(401, "Invalid email or password"));
-    }
-
-        @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleIntegrity(DataIntegrityViolationException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse(409, "Operation violates data integrity: the record may be in use"));
     }
 }

@@ -19,6 +19,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import java.util.Set;
+
+import jakarta.validation.ConstraintViolationException;
 
 import com.clinic.clinic.Repository.UserRepository;
 import com.clinic.clinic.Service.RegistrationService;
@@ -129,6 +132,30 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.role").value("PATIENT"))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
+        @Test
+    void register_shouldReturn400_whenBirthDateIsMissing() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "a@clinic.com", "password": "123456", "fullName": "Ahmed"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.birthDate").exists());
+
+        verify(registrationService, never()).registerPatient(any());
+    }
+
+    @Test
+    void register_shouldReturn400_whenEntityValidationFailsOnSave() throws Exception {
+        when(registrationService.registerPatient(any(RegisterRequest.class)))
+                .thenThrow(new ConstraintViolationException("invalid", Set.of()));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
 
     @Test
     void register_shouldIgnoreRoleField_ifClientSendsOne() throws Exception {
@@ -137,9 +164,9 @@ class AuthControllerTest {
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+                                             .content("""
                                 {"email": "a@clinic.com", "password": "123456", "role": "ADMIN",
-                                 "fullName": "Ahmed"}
+                                 "fullName": "Ahmed", "birthDate": "2000-05-20"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.role").value("PATIENT"));

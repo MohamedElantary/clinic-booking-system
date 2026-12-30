@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
 
@@ -129,44 +130,84 @@
         }
     </style>
 </head>
+
 <body>
-    <h1>إنشاء حساب مريض</h1>
 
-    <div class="error" th:if="${error}" th:text="${error}"></div>
+    <div class="container">
 
-    <form th:action="@{/register}" th:object="${register}" method="post" novalidate>
-        <label>الاسم الكامل
-            <input type="text" th:field="*{fullName}">
-            <span class="field-error" th:if="${#fields.hasErrors('fullName')}"
-                  th:errors="*{fullName}"></span>
-        </label>
+        <h1>إنشاء حساب مريض</h1>
 
-        <label>التليفون
-            <input type="text" th:field="*{phone}">
-            <span class="field-error" th:if="${#fields.hasErrors('phone')}"
-                  th:errors="*{phone}"></span>
-        </label>
+        <div class="error"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
 
-        <label>تاريخ الميلاد
-            <input type="date" th:field="*{birthDate}">
-            <span class="field-error" th:if="${#fields.hasErrors('birthDate')}"
-                  th:errors="*{birthDate}"></span>
-        </label>
+        <form th:action="@{/register}"
+              th:object="${register}"
+              method="post"
+              novalidate>
 
-        <label>الإيميل
-            <input type="text" th:field="*{email}">
-            <span class="field-error" th:if="${#fields.hasErrors('email')}"
-                  th:errors="*{email}"></span>
-        </label>
+            <label>
+                الاسم الكامل
+                <input type="text" th:field="*{fullName}">
 
-        <label>كلمة المرور
-            <input type="password" name="password">
-            <span class="field-error" th:if="${#fields.hasErrors('password')}"
-                  th:errors="*{password}"></span>
-        </label>
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('fullName')}"
+                      th:errors="*{fullName}">
+                </span>
+            </label>
 
-        <button class="btn" type="submit">إنشاء الحساب</button>
-        <a th:href="@{/login}">عندي حساب</a>
-    </form>
+            <label>
+                التليفون
+                <input type="text" th:field="*{phone}">
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('phone')}"
+                      th:errors="*{phone}">
+                </span>
+            </label>
+
+            <label>
+                تاريخ الميلاد
+                <input type="date" th:field="*{birthDate}">
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('birthDate')}"
+                      th:errors="*{birthDate}">
+                </span>
+            </label>
+
+            <label>
+                الإيميل
+                <input type="email" th:field="*{email}">
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('email')}"
+                      th:errors="*{email}">
+                </span>
+            </label>
+
+            <label>
+                كلمة المرور
+                <input type="password" th:field="*{password}">
+
+                <span class="field-error"
+                      th:if="${#fields.hasErrors('password')}"
+                      th:errors="*{password}">
+                </span>
+            </label>
+
+            <button class="btn" type="submit">
+                إنشاء الحساب
+            </button>
+
+            <a class="login-link" th:href="@{/login}">
+                عندي حساب
+            </a>
+
+        </form>
+
+    </div>
+
 </body>
 </html>
