@@ -70,10 +70,10 @@ class SpecializationRestControllerTest {
                                 .build()
                 );
 
-return request -> {
-    request.addHeader("Authorization", "Bearer " + TOKEN);
-    return request;
-};
+        return request -> {
+            request.addHeader("Authorization", "Bearer " + TOKEN);
+            return request;
+        };
     }
 
     @Test
@@ -186,11 +186,14 @@ return request -> {
                 .andExpect(status().isOk());
     }
 
-        @Test
+    @Test
     void findAll_shouldReturnOnlyIdAndName() throws Exception {
-        when(specializationService.findAll()).thenReturn(List.of(spec(1L, "Cardiology")));
 
-        mockMvc.perform(get("/api/specializations"))
+        when(specializationService.findAll())
+                .thenReturn(List.of(spec(1L, "Cardiology")));
+
+        mockMvc.perform(get("/api/specializations")
+                        .with(authenticatedAs("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Cardiology"))
@@ -199,7 +202,9 @@ return request -> {
 
     @Test
     void add_shouldReturn400_whenNameIsBlank() throws Exception {
+
         mockMvc.perform(post("/api/specializations")
+                        .with(authenticatedAs("ADMIN"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"\"}"))
                 .andExpect(status().isBadRequest())
