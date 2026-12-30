@@ -52,6 +52,28 @@ Controller (MVC pages / REST)  ->  Service (business rules)  ->  Repository (JPA
   - Everything else (web pages): session login form with CSRF protection.
 - Custom exceptions (`ResourceNotFound`, `DuplicateResource`, `InvalidRequest`, `AccessForbidden`) are translated to HTTP status codes by a global handler.
 
+## Run with Docker (quickest way)
+
+Requires Docker with Compose.
+
+```bash
+cd clinic
+cp .env.example .env     # Windows PowerShell: Copy-Item .env.example .env
+# edit .env and set real values for the passwords and JWT_SECRET
+docker compose up --build
+```
+
+Open <http://localhost:8080/login>. The database and tables are created automatically on the first start from `database/schema.sql`. MySQL is also exposed on `127.0.0.1:3307` for tools like MySQL Workbench.
+
+To promote your first admin after registering:
+
+```bash
+docker compose exec db mysql -u root -p clinic_db \
+  -e "UPDATE users SET role='ADMIN' WHERE email='your-email@example.com';"
+```
+
+Stop with `docker compose down` (add `-v` to also delete the database volume).
+
 ## Getting started
 
 ### Prerequisites
@@ -243,11 +265,14 @@ Validation errors include the failing fields:
 
 ## Project structure
 
-```
 clinic-booking-system/
 ├── README.md
 └── clinic/
-    ├── database/schema.sql
+    ├── database/
+    │   └── schema.sql
+    ├── Dockerfile
+    ├── docker-compose.yml
+    ├── .env.example
     ├── pom.xml
     └── src/
         ├── main/
@@ -258,20 +283,18 @@ clinic-booking-system/
         │   │   ├── Repository/      Spring Data JPA repositories
         │   │   ├── model/           JPA entities
         │   │   ├── dto/             request / response objects
-        │   │   ├── exception/       custom exceptions and the global handler
+        │   │   ├── exception/       custom exceptions and global handler
         │   │   ├── security/        JWT, filter, security configuration
         │   │   └── validation/      validation groups
         │   └── resources/
         │       ├── templates/       Thymeleaf pages
         │       └── application.properties
         └── test/                    repository, service, controller and security tests
-```
 
 ## Roadmap
 
 - [ ] Swagger / OpenAPI documentation
-- [ ] Docker and Docker Compose (app + MySQL)
-- [ ] GitHub Actions CI to run the tests on every push
+- [x] Docker and Docker Compose (app + MySQL)- [ ] GitHub Actions CI to run the tests on every push
 - [ ] Search, filtering and pagination for appointments
 - [ ] Doctor working hours and fixed appointment slots
 - [ ] Email notifications and refresh tokens
