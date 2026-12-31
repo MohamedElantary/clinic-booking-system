@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="app-nav">
+    <style>
+        .app-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+                   background: #1b3a5c; padding: 10px 18px; font-family: Arial, sans-serif; }
+        .app-nav a { color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 4px;
+                     font-size: 14px; }
+        .app-nav a:hover { background: rgba(255, 255, 255, 0.15); }
+        .app-nav .brand { font-weight: bold; margin-inline-end: 12px; }
+        .app-nav .spacer { flex: 1; }
+        .app-nav .who { color: #cfe0f5; font-size: 13px; margin-inline-end: 8px; }
+        .app-nav form { margin: 0; }
+        .app-nav button { background: transparent; color: #fff; border: 1px solid #fff;
+                          border-radius: 4px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+    </style>
+
+    <a class="brand" th:href="@{/}">عيادتي</a>
+
+    <th:block th:if="${currentRole != null}">
+        <a th:href="@{/appointments}">المواعيد</a>
+        <a th:if="${currentRole == 'PATIENT' or currentRole == 'ADMIN'}"
+           th:href="@{/appointments/add}">حجز موعد</a>
+        <th:block th:if="${currentRole == 'ADMIN'}">
+            <a th:href="@{/doctors}">الأطباء</a>
+            <a th:href="@{/patients}">المرضى</a>
+            <a th:href="@{/specializations}">التخصصات</a>
+            <a th:href="@{/users}">المستخدمون</a>
+        </th:block>
+    </th:block>
+
+    <span class="spacer"></span>
+
+    <th:block th:if="${currentRole != null}">
+        <span class="who"><span th:text="${currentEmail}"></span> (<span th:text="${currentRole}"></span>)</span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">تسجيل الخروج</button>
+        </form>
+    </th:block>
+    <th:block th:if="${currentRole == null}">
+        <a th:href="@{/login}">دخول</a>
+        <a th:href="@{/register}">إنشاء حساب</a>
+    </th:block>
+</nav>
+</body>
+</html>
