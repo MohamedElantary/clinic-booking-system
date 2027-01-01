@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>حدث خطأ</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; color: #222; margin: 0;
+               display: flex; min-height: 100vh; align-items: center; justify-content: center; }
+        .box { background: #fff; padding: 36px 44px; border-radius: 8px; text-align: center;
+               box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+        h1 { font-size: 64px; margin: 0; color: #b26a00; }
+        p { margin: 12px 0 22px; }
+        a { color: #1b6ef3; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1 th:text="${status}">500</h1>
+        <p>حدث خطأ غير متوقع، حاول مرة أخرى.</p>
+        <a th:href="@{/}">الرجوع للرئيسية</a>
+    </div>
+</body>
+</html>
