@@ -264,16 +264,22 @@ Validation errors include the failing fields:
 
 ## Running the tests
 
-The Spring context needs both secrets, so set `DB_PASSWORD` and `JWT_SECRET` first (same as step 3 of *Getting started*), make sure MySQL is running and `database/schema.sql` has been applied, then:
+No database or environment variables are needed: repository tests run on an in-memory H2 database (configured in `src/test/resources/application.properties`), so `./mvnw test` works on a fresh clone.
 
 ```bash
 ./mvnw test          # Linux / macOS
 .\mvnw.cmd test      # Windows
 ```
 
-- Service and security tests use Mockito and need nothing external.
-- Controller tests run with MockMvc and Spring Security Test.
-- **Repository tests run against your real MySQL database** (inside transactions that are rolled back), using the connection configured in `application.properties`: MySQL on `localhost:3306`, database `clinic_db`.
+With a coverage report (written to `target/site/jacoco/index.html`):
+
+```bash
+./mvnw -Pcoverage clean verify
+```
+
+- Service and security tests use Mockito.
+- Controller tests (REST and Thymeleaf pages) run with MockMvc and Spring Security Test.
+- CI also applies `database/schema.sql` to a real MySQL 8.4 server to make sure the schema stays valid.
 ## Project structure
 
 ```text
@@ -319,4 +325,4 @@ clinic-booking-system/
 
 ## License
 
-No license has been chosen yet.
+Released under the [MIT License](LICENSE).
