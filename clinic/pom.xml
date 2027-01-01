@@ -23,7 +23,9 @@
     <!-- تحديد إصدار Java المستخدم في المشروع -->
     <properties>
         <java.version>17</java.version>
+        
     </properties>
+    
 
     <!-- المكتبات التي يحتاجها المشروع للعمل -->
     <dependencies>
